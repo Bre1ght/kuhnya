@@ -22,9 +22,9 @@
    PICTURE: the working app itself: today's menu with its calories, ticked lists, big timer digits
    COLOUR and TYPE: tomato red leads; basil green = "есть дома"; butter yellow = "скоро" and reminders; Rubik 400/500/700
    LAYOUT: phone column up to 720px, red header band edge to edge, rounded cards, sticky tab bar */
-:root{color-scheme:light;--bg:#fff;--card:#f5f2ed;--ink:#1d1a16;--mute:#676158;--line:#e4dfd6;--tom:#d6402a;--tomt:#c2381f;--bas:#2c7a4a;--basbg:#e2f1e7;--but:#f2b42c;--butbg:#fdf0cf;--butt:#6f4b00;--bad:#b42a17;--badbg:#fbe2dd}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141210;--card:#211e1a;--ink:#f3efe8;--mute:#a8a196;--line:#37322c;--tom:#cf452e;--tomt:#ff7c62;--bas:#6dca96;--basbg:#1c3225;--but:#f5c04a;--butbg:#3a2e12;--butt:#f7cb62;--bad:#ff8b76;--badbg:#3f1f19}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#141210;--card:#211e1a;--ink:#f3efe8;--mute:#a8a196;--line:#37322c;--tom:#cf452e;--tomt:#ff7c62;--bas:#6dca96;--basbg:#1c3225;--but:#f5c04a;--butbg:#3a2e12;--butt:#f7cb62;--bad:#ff8b76;--badbg:#3f1f19}
+:root{color-scheme:light;--bg:#fff;--card:#f5f2ed;--ink:#1d1a16;--mute:#676158;--line:#e4dfd6;--tom:#d6402a;--tomt:#c2381f;--bas:#2c7a4a;--basbtn:#2c7a4a;--basbg:#e2f1e7;--but:#f2b42c;--butbg:#fdf0cf;--butt:#6f4b00;--bad:#b42a17;--badbg:#fbe2dd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141210;--card:#211e1a;--ink:#f3efe8;--mute:#a8a196;--line:#37322c;--tom:#cf452e;--tomt:#ff7c62;--bas:#6dca96;--basbtn:#2c7a4a;--basbg:#1c3225;--but:#f5c04a;--butbg:#3a2e12;--butt:#f7cb62;--bad:#ff8b76;--badbg:#3f1f19}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141210;--card:#211e1a;--ink:#f3efe8;--mute:#a8a196;--line:#37322c;--tom:#cf452e;--tomt:#ff7c62;--bas:#6dca96;--basbtn:#2c7a4a;--basbg:#1c3225;--but:#f5c04a;--butbg:#3a2e12;--butt:#f7cb62;--bad:#ff8b76;--badbg:#3f1f19}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -53,6 +53,13 @@ p{margin:10px 0}
 .empty p{margin:0 0 12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;text-align:center}
 .btn.pri{width:100%;min-height:50px;background:var(--tom);border-color:var(--tom);color:#fff}
+.btn.ok{width:100%;min-height:50px;background:var(--basbtn);border-color:var(--basbtn);color:#fff}
+.cook{margin-top:14px}
+.cook .chk{min-height:46px;gap:10px}
+.cook .chk:not(.sel) .nm{color:var(--mute)}
+.cook .sel .box{background:var(--basbtn);border-color:var(--basbtn)}
+.cook .sel .box::after{content:"";width:11px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.cook .cq{margin-left:auto;padding-left:8px;font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--tomt);padding:0 6px}
 .btn.dark{width:100%;background:#1d1a16;border-color:#1d1a16;color:#fff}
 .ib{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:12px;background:transparent;color:var(--mute)}
@@ -219,7 +226,7 @@ const STORE=[
 const KEY='kuhnya.v2',OLD='kuhnya.v1';
 let LS_OK=true;try{localStorage.setItem('__k_t','1');localStorage.removeItem('__k_t')}catch(e){LS_OK=false}
 let S=null,tab='plan',undoSnap=null,toastT=0,ringAt=0,lastBeep=0,AC=null;
-const ui={rid:null,serv:1,done:{},edit:null,q:'',cat:'Все',have:false,pf:'Все',editP:null,backup:false,from:'',day:-1,goalEdit:false};
+const ui={rid:null,serv:1,done:{},edit:null,q:'',cat:'Все',have:false,pf:'Все',editP:null,backup:false,from:'',day:-1,goalEdit:false,cook:null};
 
 const $=id=>document.getElementById(id);
 const top=()=>{try{window.scrollTo(0,0)}catch(e){}};
@@ -376,10 +383,60 @@ function vRecipes(){return '<div class="row"><h2>Рецепты</h2><button clas
  +'<input class="in" id="q" type="search" placeholder="Название или продукт" aria-label="Поиск рецептов" autocomplete="off" value="'+esc(ui.q)+'" style="margin-top:12px">'
  +'<div class="chips">'+['Все'].concat(RCATS).map(c=>'<button class="chip" data-act="rcat" data-v="'+c+'" aria-pressed="'+(ui.cat===c)+'">'+c+'</button>').join('')+'<button class="chip" data-act="have" aria-pressed="'+ui.have+'">Из того, что есть</button></div>'
  +'<div id="rlist">'+rList()+'</div><p class="small mute">Калории указаны на порцию по средним табличным значениям: у конкретных продуктов цифры на упаковке могут немного отличаться. Свои рецепты сохраняются на этом устройстве.</p>'}
+function cookDefaultMode(r){if((r.id==='chicken_rice'||r.id==='bolognese')&&ui.from==='plan')return 'garnish';if(r.id==='oats'&&ui.from==='plan')return 'prep';return 'all'}
+function cookModes(r){if(r.id==='chicken_rice')return [['garnish','Только рис ('+S.people+' порц.)'],['all','Весь рецепт ('+ui.serv+' порц.)']];
+ if(r.id==='bolognese')return [['garnish','Только макароны ('+S.people+' порц.)'],['all','Весь рецепт ('+ui.serv+' порц.)']];
+ if(r.id==='oats')return [['prep','Из заготовки (банан)'],['all','С нуля (всё)']];
+ return null}
+function cookData(r,mode){const map=new Map(),missing=[];
+ r.ings.forEach(i=>{if(staple(i))return;const k=stem(i[0]);let f=ui.serv/r.serv;
+  if(r.id==='chicken_rice'&&mode==='garnish'){if(k!==stem('Рис'))return;f=S.people/r.serv}
+  else if(r.id==='bolognese'&&mode==='garnish'){if(k!==stem('Макароны'))return;f=S.people/r.serv}
+  else if(r.id==='oats'&&mode==='prep'){if(k!==stem('Банан'))return}
+  const u=i[2]||'',bu=toBase(1,u)[1],nb=i[1]==null?null:toBase(i[1]*f,u)[0],key=k+'|'+bu,cur=map.get(key);
+  if(cur){if(cur.nb!=null&&nb!=null)cur.nb+=nb}else map.set(key,{id:key,name:i[0],k:k,bu:bu,nb:nb})});
+ const items=[];
+ map.forEach(v=>{const ps=S.pantry.filter(p=>same(stem(p.name),v.k));
+  if(!ps.length){missing.push(v.name);return}
+  const numPs=ps.filter(p=>p.q!=null&&toBase(p.q,p.u)[1]===v.bu);
+  if(v.nb!=null&&numPs.length){const av=numPs.reduce((a,p)=>a+toBase(p.q,p.u)[0],0),rem=Math.max(0,av-v.nb),end=rem<=1e-6;
+   const rAv=gm(v.bu)?Math.round(av):Math.round(av*100)/100,rRem=gm(v.bu)?Math.round(rem):Math.round(rem*100)/100;
+   items.push({id:v.id,name:v.name,k:v.k,bu:v.bu,nb:v.nb,av:av,end:end,unk:false,def:true,txt:fq(rAv,v.bu)+' → '+(end?'закончится':fq(rRem,v.bu))})}
+  else items.push({id:v.id,name:v.name,k:v.k,bu:v.bu,nb:null,av:0,end:true,unk:true,def:false,txt:'без веса · убрать?'})});
+ return {items:items,missing:missing}}
+function initCook(r,mode){const d=cookData(r,mode),pick={};d.items.forEach(it=>{pick[it.id]=it.def});ui.cook={rid:r.id,mode:mode,pick:pick}}
+function vCook(r){if(!ui.cook||ui.cook.rid!==r.id)return '';
+ const ms=cookModes(r),d=cookData(r,ui.cook.mode),selN=d.items.filter(it=>ui.cook.pick[it.id]).length;
+ return '<div class="card cook"><b>Списать из запасов</b>'
+  +(ms?'<div class="chips" style="margin-top:8px">'+ms.map(m=>'<button class="chip" data-act="cookMode" data-v="'+m[0]+'" aria-pressed="'+(ui.cook.mode===m[0])+'">'+esc(m[1])+'</button>').join('')+'</div>':'')
+  +(d.items.length?'<ul class="list" style="margin-top:8px">'+d.items.map(it=>{const on=!!ui.cook.pick[it.id];return '<li class="li"><button class="chk'+(on?' sel':'')+'" data-act="cookTgl" data-id="'+esc(it.id)+'" aria-pressed="'+on+'"><span class="box"></span><span class="nm">'+esc(it.name)+'</span><span class="cq">'+(it.end&&!it.unk?'<span class="bdg b-soon">'+esc(it.txt)+'</span>':esc(it.txt))+'</span></button></li>'}).join('')+'</ul>'
+   :'<p class="small mute" style="margin-top:8px">Из этого рецепта в запасах пока ничего не записано. Когда перенесёте покупки в запасы, здесь можно будет списывать потраченное одним нажатием.</p>')
+  +(d.missing.length?'<p class="small mute">Нет в запасах: '+esc(d.missing.join(', '))+'</p>':'')
+  +'<div class="row start" style="margin-top:12px">'+(d.items.length?'<button class="btn ok" style="width:auto;min-height:44px;flex:1" data-act="cookApply"'+(selN?'':' disabled')+'>Списать'+(selN?' ('+selN+')':'')+'</button>':'')+'<button class="btn ghost" data-act="cookClose">Отмена</button></div></div>'}
+function applyCook(r){if(!ui.cook||ui.cook.rid!==r.id)return;
+ const d=cookData(r,ui.cook.mode),chosen=d.items.filter(it=>ui.cook.pick[it.id]);
+ if(!chosen.length){toast('Выберите хотя бы один продукт');return}
+ const s=snap(),drop=new Set();let ch=0,gone=0;
+ chosen.forEach(it=>{const ps=S.pantry.filter(p=>!drop.has(p.id)&&same(stem(p.name),it.k)).sort(pSort);
+  if(it.unk){ps.forEach(p=>{if(p.q==null||toBase(p.q,p.u)[1]!==it.bu){drop.add(p.id);gone++}});ch++;return}
+  let rem=it.nb;
+  ps.forEach(p=>{if(rem<=1e-6||p.q==null)return;const b=toBase(p.q,p.u);if(b[1]!==it.bu)return;
+   if(b[0]<=rem+1e-6){rem-=b[0];drop.add(p.id);gone++}
+   else{const nv=b[0]-rem;rem=0;
+    if(p.u==='кг'&&nv<1000){p.u='г';p.q=Math.round(nv)}
+    else if(p.u==='л'&&nv<1000){p.u='мл';p.q=Math.round(nv)}
+    else if(p.u==='кг'||p.u==='л')p.q=Math.round(nv/10)/100;
+    else if(p.u==='г'||p.u==='мл')p.q=Math.round(nv);
+    else p.q=Math.round(nv*100)/100}});
+  ch++});
+ if(drop.size)S.pantry=S.pantry.filter(p=>!drop.has(p.id));
+ ui.cook=null;save();render();
+ toast('Списано из запасов: '+ch+' '+plural(ch,['продукт','продукта','продуктов'])+(gone?' ('+gone+' '+plural(gone,['закончился','закончились','закончились'])+')':''),s)}
 function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}const f=ui.serv/r.serv,G=!!r.guide;
  if(G&&S.prep.wk!==prepKey())S.prep={wk:prepKey(),done:{}};
  const ings=r.ings.map(i=>{const h=!staple(i)&&has(i[0]);return '<li class="li"><span class="nm">'+esc(i[0])+'</span>'+(h?'<span class="bdg b-ok">есть</span>':'')+'<span class="q">'+esc(i[1]==null?(i[2]||''):fq(rq(i[1]*f,i[2]),i[2]))+'</span></li>'}).join('');
  const nd=G?r.steps.filter((x,k)=>S.prep.done[k]).length:0;
+ const cookOpen=ui.cook&&ui.cook.rid===r.id;
  return '<button class="btn ghost back" data-act="back">'+(ui.from==='plan'?'← План':'← Все рецепты')+'</button><h2 class="rt">'+esc(r.name)+'</h2>'
  +'<div class="meta">'+[esc(r.cat),tm(r.time),r.prep?'готовится сразу на '+r.serv+' '+plural(r.serv,['порцию','порции','порций']):'',G?'воскресенье, готово '+nd+' из '+r.steps.length:'',r.own?'мой рецепт':''].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'</div>'
  +(r.n?'<div class="nut"><span><b>'+fmtN(r.n[0])+'</b> ккал на порцию</span><span>Б '+r.n[1]+'</span><span>Ж '+r.n[2]+'</span><span>У '+r.n[3]+'</span></div>':'')
@@ -390,6 +447,7 @@ function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}con
     :'<button class="btn pri" data-act="toShop" style="margin-top:12px">Недостающее — в покупки</button>')
  +'<h3>Приготовление</h3>'+stepsHTML(r.steps,G?S.prep.done:ui.done,G?'pstep':'step',G?'Заготовки':r.name)
  +'<p class="small mute">Нажмите на номер, чтобы отметить шаг'+(G?': отметки сохраняются до конца недели':'')+'. Кнопка со временем запускает таймер.</p>'
+ +(cookOpen?vCook(r):'<button class="btn ok" data-act="cookOpen" style="margin-top:14px">'+(G?'Заготовки сделаны — списать из запасов':'Приготовлено — списать из запасов')+'</button>')
  +(G?'<div class="card" style="margin-top:16px"><b>Как хранить</b><ul class="rules">'+STORE.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
     +(nd?'<div class="row start" style="margin-top:10px"><button class="btn ghost" data-act="prepReset">Снять отметки</button></div>':''):'')
  +(r.own?'<div class="row start"><button class="btn" data-act="editR">Изменить</button><button class="btn ghost" data-act="delR">Удалить рецепт</button></div>':'')}
@@ -463,12 +521,12 @@ function chrome(){document.querySelectorAll('[data-tab]').forEach(b=>{if(b.datas
  let s=cap(new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}));
  if(ur)s+=' · срок выходит у '+ur+' '+plural(ur,['продукта','продуктов','продуктов']);
  $('sub').textContent=s;pill()}
-function go(t){if(TABS.indexOf(t)<0)t='plan';tab=t;ui.rid=null;ui.edit=null;ui.editP=null;ui.backup=false;ui.from='';ui.goalEdit=false;render();top();try{if(location.hash!=='#'+t)location.hash=t}catch(e){}}
-function openR(id){const r=byId(id);if(!r)return;ui.from=tab==='plan'?'plan':(ui.rid?ui.from:'');if(tab!=='recipes'){tab='recipes';try{location.hash='recipes'}catch(e){}}ui.rid=id;ui.serv=r.guide?S.people:r.serv;ui.done={};ui.edit=null;ui.backup=false;render();top()}
+function go(t){if(TABS.indexOf(t)<0)t='plan';tab=t;ui.rid=null;ui.edit=null;ui.editP=null;ui.backup=false;ui.from='';ui.goalEdit=false;ui.cook=null;render();top();try{if(location.hash!=='#'+t)location.hash=t}catch(e){}}
+function openR(id){const r=byId(id);if(!r)return;ui.from=tab==='plan'?'plan':(ui.rid?ui.from:'');if(tab!=='recipes'){tab='recipes';try{location.hash='recipes'}catch(e){}}ui.rid=id;ui.serv=r.guide?S.people:r.serv;ui.done={};ui.edit=null;ui.backup=false;ui.cook=null;render();top()}
 
 const A={
  openR:d=>openR(d.id),
- back:()=>{if(ui.backup)ui.backup=false;else if(ui.edit)ui.edit=null;else if(ui.from==='plan'){go('plan');return}else ui.rid=null;render();top()},
+ back:()=>{if(ui.backup)ui.backup=false;else if(ui.edit)ui.edit=null;else if(ui.from==='plan'){go('plan');return}else{ui.rid=null;ui.cook=null}render();top()},
  backup:()=>{ui.backup=true;render();top()},
  prep:()=>openR('prep_day'),
  pstep:d=>{const k=prepKey();if(S.prep.wk!==k)S.prep={wk:k,done:{}};S.prep.done[d.i]=!S.prep.done[d.i];save();render()},
@@ -477,6 +535,11 @@ const A={
  goalEdit:()=>{ui.goalEdit=!ui.goalEdit;render()},
  people:d=>{S.people=clamp(S.people+(+d.d),1,12);save();render()},
  serv:d=>{ui.serv=clamp(ui.serv+(+d.d),1,30);render()},
+ cookOpen:()=>{const r=byId(ui.rid);if(!r)return;initCook(r,cookDefaultMode(r));render();try{const el=document.querySelector('.cook');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},
+ cookMode:d=>{const r=byId(ui.rid);if(!r)return;initCook(r,d.v);render()},
+ cookTgl:d=>{if(!ui.cook)return;ui.cook.pick[d.id]=!ui.cook.pick[d.id];render()},
+ cookClose:()=>{ui.cook=null;render()},
+ cookApply:()=>{const r=byId(ui.rid);if(r)applyCook(r)},
  step:d=>{ui.done[d.i]=!ui.done[d.i];render()},
  stepT:d=>startT(d.l,Math.round(+d.m*60)),
  preset:d=>startT(d.l,Math.round(+d.m*60)),
