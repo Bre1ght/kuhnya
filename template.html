@@ -55,7 +55,10 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .top h1{margin:0;font:800 22px var(--display);line-height:1.1;letter-spacing:-.03em}
 .top h1 .mark{width:40px;height:40px;flex:none;border-radius:12px;object-fit:cover;box-shadow:0 8px 18px -6px rgba(246,195,59,.45),0 0 0 1px rgba(255,255,255,.16)}
 .sub{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.hbtns{display:flex;align-items:center;gap:8px;flex:none}
 .hbtn{box-shadow:var(--shadow);display:grid;place-items:center;flex:none;width:44px;height:44px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hbtn[aria-pressed=false]{opacity:.55}
+#hapl{position:fixed;top:-99px;left:-99px;width:1px;height:1px;opacity:.001;pointer-events:none}
 main{flex:1;padding-top:18px;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
 h2,h3,.rc b{letter-spacing:-.025em}
 h2{margin:0;font:700 22px var(--display);line-height:1.2}
@@ -356,7 +359,10 @@ body:has(#pill:not([hidden])) main{padding-bottom:calc(168px + env(safe-area-ins
 <header class="top"><div class="wrap hd">
 <div><h1><img class="mark" src="icon-96.png" width="40" height="40" alt="">Кухня</h1>
 <p class="sub" id="sub">План, рецепты, покупки и запасы</p></div>
+<div class="hbtns">
+<button class="hbtn" id="sfxBtn" data-act="sfx" aria-label="Звук интерфейса" aria-pressed="true" title="Звук интерфейса"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
 <button class="hbtn" data-act="backup" aria-label="Копия данных" title="Копия данных"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 12.5h4"/></svg></button>
+</div>
 </div></header>
 <main class="wrap" id="view"><p class="mute">Загружаю…</p></main>
 <footer class="dock">
@@ -370,6 +376,7 @@ body:has(#pill:not([hidden])) main{padding-bottom:calc(168px + env(safe-area-ins
 <button data-tab="timers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.4 1.6M9.5 3h5M18.5 6.5l1.2-1.2"/></svg><span>Таймеры</span></button>
 </div></nav>
 </footer>
+<label id="hapl" for="hapi" aria-hidden="true"><input type="checkbox" id="hapi" switch tabindex="-1"></label>
 <script>
 {
 const TABS=['plan','recipes','shopping','pantry','timers'];
@@ -411,7 +418,7 @@ const STORE=[
 const KEY='kuhnya.v2',OLD='kuhnya.v1';
 let LS_OK=true;try{localStorage.setItem('__k_t','1');localStorage.removeItem('__k_t')}catch(e){LS_OK=false}
 let S=null,tab='plan',undoSnap=null,toastT=0,ringAt=0,lastBeep=0,AC=null;
-const ui={rid:null,serv:1,done:{},edit:null,q:'',cat:'Все',have:false,pf:'Все',editP:null,backup:false,from:'',selDay:null,dayEdit:false,focus:null,goalEdit:false,cook:null};
+const ui={rid:null,serv:1,done:{},edit:null,q:'',cat:'Все',have:false,pf:'Все',editP:null,backup:false,from:'',selDay:null,dayEdit:false,focus:null,goalEdit:false,cook:null,rScroll:0};
 
 const $=id=>document.getElementById(id);
 const top=()=>{try{window.scrollTo(0,0)}catch(e){}};
@@ -451,10 +458,10 @@ const tm=m=>{m=Math.round(+m||0);if(!m)return '';const h=Math.floor(m/60),r=m%60
 const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
 const stepMins=t=>{const out=[],rx=/(\d+(?:[.,]\d+)?)(?:\s*[–—-]\s*\d+)?\s*(мин|час)/gi;let m;while((m=rx.exec(t))){const n=toNum(m[1]),v=/^час/i.test(m[2])?n*60:n;if(v>0&&out.indexOf(v)<0)out.push(v)}return out};
 
-const blank=()=>({people:1,plan:{},shop:[],pantry:[],timers:[],mine:[],goal:Object.assign({},GOAL),prep:{wk:'',done:{}}});
+const blank=()=>({people:1,plan:{},shop:[],pantry:[],timers:[],mine:[],goal:Object.assign({},GOAL),prep:{wk:'',done:{}},sfx:true});
 function seed(){const s=blank();s.plan=DEF_PLAN();return s}
 const okR=r=>r&&r.id&&r.name&&Array.isArray(r.ings)&&Array.isArray(r.steps);
-function fix(o){const s=Object.assign(blank(),o);['shop','pantry','timers','mine'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.plan||typeof s.plan!=='object')s.plan={};if(!s.goal||typeof s.goal!=='object'||!(s.goal.k>0))s.goal=Object.assign({},GOAL);if(!s.prep||typeof s.prep!=='object'||!s.prep.done)s.prep={wk:'',done:{}};s.people=clamp(Math.round(+s.people||1),1,12);s.mine=s.mine.filter(okR);return s}
+function fix(o){const s=Object.assign(blank(),o);['shop','pantry','timers','mine'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.plan||typeof s.plan!=='object')s.plan={};if(!s.goal||typeof s.goal!=='object'||!(s.goal.k>0))s.goal=Object.assign({},GOAL);if(!s.prep||typeof s.prep!=='object'||!s.prep.done)s.prep={wk:'',done:{}};s.people=clamp(Math.round(+s.people||1),1,12);s.mine=s.mine.filter(okR);s.sfx=s.sfx!==false;return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
  if(raw){try{const o=JSON.parse(raw);if(o&&typeof o==='object'){S=fix(o);return}}catch(e){}}
@@ -501,8 +508,35 @@ function planShop(){const cnt={};
 const tLeft=t=>t.done?0:t.end?Math.max(0,t.end-Date.now()):t.left;
 const tPct=(t,l)=>t.total?clamp(100*(1-l/t.total),0,100):0;
 function unlock(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
-function beep(){try{if(AC){if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.05;for(let i=0;i<3;i++){const o=AC.createOscillator(),g=AC.createGain(),s=t0+i*.32;o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.24);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.26)}}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}}
-function startT(label,sec){if(!(sec>0))return;unlock();const l=label||'Таймер';S.timers.push({id:uid(),label:l,total:sec*1000,left:sec*1000,end:Date.now()+sec*1000,done:false});save();if(tab==='timers'&&!ui.backup)render();else chrome();toast('Таймер «'+l+'» запущен: '+clock(sec*1000))}
+function hap(kind){
+ try{if(navigator.vibrate){navigator.vibrate(kind==='ok'?[16,32,20]:kind==='timer'?[18,24,18]:kind==='check'?14:10);return}}catch(e){}
+ try{const l=$('hapl');if(l)l.click()}catch(e){}
+}
+function tone(f0,f1,dur,vol,delay,type){
+ if(!AC)return;
+ const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||'sine';o.frequency.setValueAtTime(f0,t);
+ if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(vol,t+.008);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.015);
+}
+function sfx(kind){
+ hap(kind);
+ if(!S||!S.sfx)return;
+ unlock();
+ try{
+  if(!AC)return;
+  if(kind==='check'){tone(587,587,.055,.085,0,'sine');tone(880,920,.10,.095,.045,'sine')}
+  else if(kind==='uncheck'){tone(460,310,.05,.055,0,'sine')}
+  else if(kind==='timer'){tone(880,880,.16,.09,0,'sine');tone(1318,1318,.20,.06,.035,'triangle')}
+  else if(kind==='ok'){tone(523,523,.09,.08,0,'sine');tone(659,659,.10,.085,.055,'sine');tone(784,784,.16,.095,.11,'sine')}
+  else{tone(520,340,.038,.065,0,'sine')}
+ }catch(e){}
+}
+function beep(){try{if(AC){if(AC.state==='suspended')AC.resume();for(let i=0;i<3;i++){tone(880,880,.20,.26,i*.34,'sine');tone(1318,1318,.22,.14,i*.34+.04,'triangle')}}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}}
+function startT(label,sec){if(!(sec>0))return;sfx('timer');const l=label||'Таймер';S.timers.push({id:uid(),label:l,total:sec*1000,left:sec*1000,end:Date.now()+sec*1000,done:false});save();if(tab==='timers'&&!ui.backup)render();else chrome();toast('Таймер «'+l+'» запущен: '+clock(sec*1000))}
 function endLabel(t){
  if(t.done)return 'Готово!';
  if(!t.end)return 'на паузе';
@@ -764,85 +798,105 @@ function chrome(){document.querySelectorAll('[data-tab]').forEach(b=>{if(b.datas
  if(ur)s+=' · срок выходит у '+ur+' '+plural(ur,['продукта','продуктов','продуктов']);
  $('sub').textContent=s;
  const tc=$('tc');if(tc){const dk=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);tc.content=document.body.classList.contains('plan-stage')?(dk?'#122B20':'#171310'):(dk?'#0F0D0B':'#F5EDE0')}
+ const sb=$('sfxBtn');if(sb){const on=!!S.sfx;sb.setAttribute('aria-pressed',on);sb.setAttribute('aria-label',on?'Выключить звук интерфейса':'Включить звук интерфейса');sb.innerHTML=on?sv('<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'):sv('<path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>')}
  pill()}
-function go(t){ui.focus=null;if(TABS.indexOf(t)<0)t='plan';tab=t;ui.rid=null;ui.edit=null;ui.editP=null;ui.backup=false;ui.from='';ui.goalEdit=false;ui.cook=null;render();top();try{if(location.hash!=='#'+t)location.hash=t}catch(e){}}
-function openR(id){ui.focus=null;const r=byId(id);if(!r)return;ui.from=tab==='plan'?'plan':(ui.rid?ui.from:'');if(tab!=='recipes'){tab='recipes';try{location.hash='recipes'}catch(e){}}ui.rid=id;ui.serv=r.guide?S.people:r.serv;ui.done={};ui.edit=null;ui.backup=false;ui.cook=null;render();top()}
+function go(t){
+ if(TABS.indexOf(t)<0)t='plan';
+ const sameTab=t===tab;
+ if(tab==='recipes'&&!sameTab&&ui.rid&&!ui.focus&&!ui.edit){try{ui.rScroll=window.scrollY||0}catch(e){}}
+ if(sameTab&&t==='recipes'&&(ui.rid||ui.edit||ui.focus||ui.backup)){ui.rid=null;ui.edit=null;ui.focus=null;ui.cook=null;ui.from='';ui.rScroll=0}
+ tab=t;ui.editP=null;ui.backup=false;ui.goalEdit=false;
+ render();
+ if(t==='recipes'&&ui.rid&&!ui.focus&&!ui.edit){try{window.scrollTo(0,ui.rScroll||0)}catch(e){}}else top();
+ try{if(location.hash!=='#'+t)location.hash=t}catch(e){}
+}
+function openR(id){
+ const r=byId(id);if(!r)return;
+ const keep=ui.rid===id;
+ ui.focus=null;ui.edit=null;ui.backup=false;ui.rScroll=0;
+ ui.from=tab==='plan'?'plan':(ui.rid?ui.from:'');
+ if(tab!=='recipes'){tab='recipes';try{location.hash='recipes'}catch(e){}}
+ ui.rid=id;
+ if(!keep){ui.serv=r.guide?S.people:r.serv;ui.done={};ui.cook=null}
+ render();top()
+}
 
 function moveStep(delta){
  const f=ui.focus;
  f.idx=clamp(f.idx+delta,0,byId(f.rid).steps.length-1);f.ings=false;render()
 }
 const A={
- focusOpen:()=>{ui.focus={rid:ui.rid,idx:0,ings:false,scroll:window.scrollY};render()},
- focusClose:()=>{const y=ui.focus.scroll;ui.focus=null;render();window.scrollTo(0,y);document.querySelector('[data-act="focusOpen"]').focus({preventScroll:true})},
- focusIngs:()=>{ui.focus.ings=!ui.focus.ings;render()},
- focusPrev:()=>moveStep(-1),
- focusNext:()=>moveStep(1),
- focusFinish:()=>{ui.focus=null;A.cookOpen()},
- openR:d=>openR(d.id),
- back:()=>{if(ui.backup)ui.backup=false;else if(ui.edit)ui.edit=null;else if(ui.from==='plan'){go('plan');return}else{ui.rid=null;ui.cook=null}render();top()},
- backup:()=>{ui.backup=true;render();top()},
- prep:()=>openR('prep_day'),
- pstep:d=>{const k=prepKey();if(S.prep.wk!==k)S.prep={wk:k,done:{}};S.prep.done[d.i]=!S.prep.done[d.i];save();render()},
- prepReset:()=>{S.prep={wk:prepKey(),done:{}};save();render()},
- pickDay:d=>{ui.selDay=+d.i;render()},
+ sfx:()=>{S.sfx=!S.sfx;save();render();if(S.sfx){sfx('check');toast('Звук и отклик включены')}else{hap('tap');toast('Звук выключен (таймер всё равно прозвенит)')}},
+ focusOpen:()=>{sfx('tap');ui.focus={rid:ui.rid,idx:0,ings:false,scroll:window.scrollY};render()},
+ focusClose:()=>{sfx('tap');const y=ui.focus.scroll;ui.focus=null;render();window.scrollTo(0,y);document.querySelector('[data-act="focusOpen"]').focus({preventScroll:true})},
+ focusIngs:()=>{sfx('tap');ui.focus.ings=!ui.focus.ings;render()},
+ focusPrev:()=>{sfx('tap');moveStep(-1)},
+ focusNext:()=>{sfx('tap');moveStep(1)},
+ focusFinish:()=>{sfx('ok');ui.focus=null;const r=byId(ui.rid);if(!r){render();return}initCook(r,cookDefaultMode(r));render();try{const el=document.querySelector('.cook');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},
+ openR:d=>{sfx('tap');openR(d.id)},
+ back:()=>{sfx('tap');if(ui.backup)ui.backup=false;else if(ui.edit)ui.edit=null;else if(ui.from==='plan'){ui.rid=null;ui.focus=null;ui.cook=null;ui.from='';ui.rScroll=0;go('plan');return}else{ui.rid=null;ui.focus=null;ui.cook=null;ui.rScroll=0}render();top()},
+ backup:()=>{sfx('tap');ui.backup=true;render();top()},
+ prep:()=>{sfx('tap');openR('prep_day')},
+ pstep:d=>{const k=prepKey();if(S.prep.wk!==k)S.prep={wk:k,done:{}};const on=!S.prep.done[d.i];S.prep.done[d.i]=on;sfx(on?'check':'uncheck');save();render()},
+ prepReset:()=>{sfx('uncheck');S.prep={wk:prepKey(),done:{}};save();render()},
+ pickDay:d=>{sfx('tap');ui.selDay=+d.i;render()},
  day:d=>{A.pickDay(d);top()},
- dayEdit:()=>{ui.dayEdit=!ui.dayEdit;render()},
- goalEdit:()=>{ui.goalEdit=!ui.goalEdit;render()},
- people:d=>{S.people=clamp(S.people+(+d.d),1,12);save();render()},
- serv:d=>{ui.serv=clamp(ui.serv+(+d.d),1,30);render()},
- cookOpen:()=>{const r=byId(ui.rid);if(!r)return;initCook(r,cookDefaultMode(r));render();try{const el=document.querySelector('.cook');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},
- cookMode:d=>{const r=byId(ui.rid);if(!r)return;initCook(r,d.v);render()},
- cookTgl:d=>{if(!ui.cook)return;ui.cook.pick[d.id]=!ui.cook.pick[d.id];render()},
- cookClose:()=>{ui.cook=null;render()},
- cookApply:()=>{const r=byId(ui.rid);if(r)applyCook(r)},
- step:d=>{ui.done[d.i]=!ui.done[d.i];render()},
+ dayEdit:()=>{sfx('tap');ui.dayEdit=!ui.dayEdit;render()},
+ goalEdit:()=>{sfx('tap');ui.goalEdit=!ui.goalEdit;render()},
+ people:d=>{sfx('tap');S.people=clamp(S.people+(+d.d),1,12);save();render()},
+ serv:d=>{sfx('tap');ui.serv=clamp(ui.serv+(+d.d),1,30);render()},
+ cookOpen:()=>{sfx('tap');const r=byId(ui.rid);if(!r)return;initCook(r,cookDefaultMode(r));render();try{const el=document.querySelector('.cook');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},
+ cookMode:d=>{sfx('tap');const r=byId(ui.rid);if(!r)return;initCook(r,d.v);render()},
+ cookTgl:d=>{if(!ui.cook)return;const on=!ui.cook.pick[d.id];ui.cook.pick[d.id]=on;sfx(on?'check':'uncheck');render()},
+ cookClose:()=>{sfx('tap');ui.cook=null;render()},
+ cookApply:()=>{const r=byId(ui.rid);if(r){sfx('ok');applyCook(r)}},
+ step:d=>{const on=!ui.done[d.i];ui.done[d.i]=on;sfx(on?'check':'uncheck');render()},
  stepT:d=>startT(d.l,Math.round(+d.m*60)),
  preset:d=>startT(d.l,Math.round(+d.m*60)),
- toShop:()=>{const r=byId(ui.rid);if(!r)return;const s=snap(),x=addMissing([[r,ui.serv/r.serv]],'recipe');render();toast(x[0]?'В покупки: '+x[0]+' '+plural(x[0],['продукт','продукта','продуктов'])+(x[1]?', дома уже есть '+x[1]:''):'Всё нужное уже есть дома',x[0]?s:null)},
- planShop:()=>planShop(),
- planClear:()=>{const s=snap();S.plan={};save();render();toast('План очищен',s)},
- planReset:()=>{const s=snap();S.plan=DEF_PLAN();save();render();toast('Исходный план вернулся',s)},
- newR:()=>{ui.edit='new';render();top()},
- editR:()=>{ui.edit=ui.rid;render();top()},
- delR:()=>{const s=snap(),id=ui.rid;S.mine=S.mine.filter(r=>r.id!==id);Object.keys(S.plan).forEach(d=>SLOTS.forEach(k=>{if(S.plan[d]&&S.plan[d][k[0]]===id)S.plan[d][k[0]]=''}));ui.rid=null;save();render();toast('Рецепт удалён',s)},
- rcat:d=>{ui.cat=d.v;render()},
- have:()=>{ui.have=!ui.have;render()},
- cookHave:()=>{ui.have=true;ui.cat='Все';ui.q='';go('recipes')},
- tgl:d=>{const i=S.shop.find(x=>x.id===d.id);if(i){i.done=!i.done;save();render()}},
- delS:d=>{const s=snap();S.shop=S.shop.filter(x=>x.id!==d.id);save();render();toast('Удалено из списка',s)},
- clearDone:()=>{const s=snap();S.shop=S.shop.filter(x=>!x.done);save();render();toast('Купленное убрано',s)},
- clearShop:()=>{const s=snap();S.shop=[];save();render();toast('Список очищен',s)},
- toPantry:()=>{const s=snap(),dn=S.shop.filter(x=>x.done);dn.forEach(x=>{const pl=placeOf(x.cat,x.name),k=stem(x.name),bx=x.q!=null?toBase(x.q,x.u):null;
+ toShop:()=>{const r=byId(ui.rid);if(!r)return;sfx('ok');const s=snap(),x=addMissing([[r,ui.serv/r.serv]],'recipe');render();toast(x[0]?'В покупки: '+x[0]+' '+plural(x[0],['продукт','продукта','продуктов'])+(x[1]?', дома уже есть '+x[1]:''):'Всё нужное уже есть дома',x[0]?s:null)},
+ planShop:()=>{sfx('ok');planShop()},
+ planClear:()=>{sfx('uncheck');const s=snap();S.plan={};save();render();toast('План очищен',s)},
+ planReset:()=>{sfx('ok');const s=snap();S.plan=DEF_PLAN();save();render();toast('Исходный план вернулся',s)},
+ newR:()=>{sfx('tap');ui.edit='new';render();top()},
+ editR:()=>{sfx('tap');ui.edit=ui.rid;render();top()},
+ delR:()=>{sfx('uncheck');const s=snap(),id=ui.rid;S.mine=S.mine.filter(r=>r.id!==id);Object.keys(S.plan).forEach(d=>SLOTS.forEach(k=>{if(S.plan[d]&&S.plan[d][k[0]]===id)S.plan[d][k[0]]=''}));ui.rid=null;save();render();toast('Рецепт удалён',s)},
+ rcat:d=>{sfx('tap');ui.cat=d.v;render()},
+ have:()=>{sfx('tap');ui.have=!ui.have;render()},
+ cookHave:()=>{sfx('tap');ui.have=true;ui.cat='Все';ui.q='';ui.rid=null;ui.focus=null;ui.edit=null;ui.cook=null;go('recipes')},
+ tgl:d=>{const i=S.shop.find(x=>x.id===d.id);if(i){i.done=!i.done;sfx(i.done?'check':'uncheck');save();render()}},
+ delS:d=>{sfx('uncheck');const s=snap();S.shop=S.shop.filter(x=>x.id!==d.id);save();render();toast('Удалено из списка',s)},
+ clearDone:()=>{sfx('uncheck');const s=snap();S.shop=S.shop.filter(x=>!x.done);save();render();toast('Купленное убрано',s)},
+ clearShop:()=>{sfx('uncheck');const s=snap();S.shop=[];save();render();toast('Список очищен',s)},
+ toPantry:()=>{sfx('ok');const s=snap(),dn=S.shop.filter(x=>x.done);dn.forEach(x=>{const pl=placeOf(x.cat,x.name),k=stem(x.name),bx=x.q!=null?toBase(x.q,x.u):null;
   const ex=S.pantry.find(p=>stem(p.name)===k&&p.place===pl&&!p.exp&&(bx==null||p.q==null||toBase(p.q,p.u)[1]===bx[1]));
   if(ex){if(bx!=null&&ex.q!=null){const be=toBase(ex.q,ex.u),tot=be[0]+bx[0];ex.q=ex.u==='кг'||ex.u==='л'?Math.round(tot/10)/100:Math.round(tot*100)/100}else if(x.q!=null){ex.q=x.q;ex.u=x.u}}
   else S.pantry.push({id:uid(),name:x.name,q:x.q,u:x.u,place:pl,exp:''})});S.shop=S.shop.filter(x=>!x.done);save();render();toast('В запасах: +'+dn.length+'. Сроки годности можно указать там',s)},
- pf:d=>{ui.pf=d.v;ui.editP=null;render()},
- editP:d=>{ui.editP=ui.editP===d.id?null:d.id;render()},
- gone:d=>{const p=S.pantry.find(x=>x.id===d.id);if(!p)return;const s=snap();S.pantry=S.pantry.filter(x=>x.id!==d.id);addShop(p.name,p.q,p.u,'manual');ui.editP=null;save();render();toast('«'+p.name+'» — в списке покупок',s)},
- delP:d=>{const s=snap();S.pantry=S.pantry.filter(x=>x.id!==d.id);ui.editP=null;save();render();toast('Продукт удалён',s)},
- tPause:d=>{const t=S.timers.find(x=>x.id===d.id);if(!t||t.done)return;if(t.end){t.left=Math.max(0,t.end-Date.now());t.end=null}else{unlock();t.end=Date.now()+t.left}save();render()},
- tPlus:d=>{const t=S.timers.find(x=>x.id===d.id);if(!t||t.done)return;t.total+=60000;if(t.end)t.end+=60000;else t.left+=60000;save();render()},
- tDel:d=>{S.timers=S.timers.filter(x=>x.id!==d.id);save();render()},
- pill:()=>go('timers'),
- copyCode:()=>copyCode(),
- restore:()=>restore(),
- wipe:()=>{const s=snap();S=seed();save();ui.backup=false;render();top();toast('Данные стёрты, план вернулся к исходному',s)},
- undo:()=>undo()
+ pf:d=>{sfx('tap');ui.pf=d.v;ui.editP=null;render()},
+ editP:d=>{sfx('tap');ui.editP=ui.editP===d.id?null:d.id;render()},
+ gone:d=>{const p=S.pantry.find(x=>x.id===d.id);if(!p)return;sfx('tap');const s=snap();S.pantry=S.pantry.filter(x=>x.id!==d.id);addShop(p.name,p.q,p.u,'manual');ui.editP=null;save();render();toast('«'+p.name+'» — в списке покупок',s)},
+ delP:d=>{sfx('uncheck');const s=snap();S.pantry=S.pantry.filter(x=>x.id!==d.id);ui.editP=null;save();render();toast('Продукт удалён',s)},
+ tPause:d=>{const t=S.timers.find(x=>x.id===d.id);if(!t||t.done)return;if(t.end){sfx('tap');t.left=Math.max(0,t.end-Date.now());t.end=null}else{sfx('timer');t.end=Date.now()+t.left}save();render()},
+ tPlus:d=>{const t=S.timers.find(x=>x.id===d.id);if(!t||t.done)return;sfx('timer');t.total+=60000;if(t.end)t.end+=60000;else t.left+=60000;save();render()},
+ tDel:d=>{sfx('uncheck');S.timers=S.timers.filter(x=>x.id!==d.id);save();render()},
+ pill:()=>{sfx('tap');go('timers')},
+ copyCode:()=>{sfx('ok');copyCode()},
+ restore:()=>{sfx('ok');restore()},
+ wipe:()=>{sfx('uncheck');const s=snap();S=seed();save();ui.backup=false;render();top();toast('Данные стёрты, план вернулся к исходному',s)},
+ undo:()=>{sfx('tap');undo()}
 };
 
 document.addEventListener('keydown',e=>{if(ui.focus&&e.key==='Escape'){if(ui.focus.ings)A.focusIngs();else A.focusClose()}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){go(t.dataset.tab);return}const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f)f(b.dataset,b)});
+document.addEventListener('click',e=>{if(e.target&&(e.target.id==='hapi'||e.target.id==='hapl'))return;const t=e.target.closest('[data-tab]');if(t){sfx('tap');go(t.dataset.tab);return}const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f)f(b.dataset,b)});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.plan){const p=t.dataset.plan.split('.');S.plan[p[0]]=Object.assign({},S.plan[p[0]]);S.plan[p[0]][p[1]]=t.value;save();render()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='q'){ui.q=e.target.value;const L=$('rlist');if(L)L.innerHTML=rList()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form,d=new FormData(f),g=n=>String(d.get(n)||'').trim();
- if(k==='s'){const n=g('name');if(!n)return;const a=parseAmt(g('amt'));addShop(n,a[0],a[1],'manual');save();render();const i=document.querySelector('[data-form="s"] [name="name"]');if(i)i.focus()}
- else if(k==='p'){const n=g('name');if(!n)return;const a=parseAmt(g('amt')),v={name:n,q:a[0],u:a[1],place:g('place')||'Холодильник',exp:g('exp')},id=f.dataset.id;
+ if(k==='s'){const n=g('name');if(!n)return;sfx('check');const a=parseAmt(g('amt'));addShop(n,a[0],a[1],'manual');save();render();const i=document.querySelector('[data-form="s"] [name="name"]');if(i)i.focus()}
+ else if(k==='p'){const n=g('name');if(!n)return;sfx('ok');const a=parseAmt(g('amt')),v={name:n,q:a[0],u:a[1],place:g('place')||'Холодильник',exp:g('exp')},id=f.dataset.id;
   if(id){const p=S.pantry.find(x=>x.id===id);if(p)Object.assign(p,v);ui.editP=null;save();render();toast('Сохранено')}
   else{v.id=uid();S.pantry.push(v);save();render();toast('Добавлено в запасы');const i=document.querySelector('form[data-form="p"][data-id=""] [name="name"]');if(i)i.focus()}}
- else if(k==='g'){const v=n=>Math.round(+g(n)||0);S.goal={k:clamp(v('k')||GOAL.k,800,9000),p:clamp(v('p'),0,600),f:clamp(v('f'),0,400),c:clamp(v('c'),0,1200)};ui.goalEdit=false;save();render();toast('Цель обновлена')}
+ else if(k==='g'){sfx('ok');const v=n=>Math.round(+g(n)||0);S.goal={k:clamp(v('k')||GOAL.k,800,9000),p:clamp(v('p'),0,600),f:clamp(v('f'),0,400),c:clamp(v('c'),0,1200)};ui.goalEdit=false;save();render();toast('Цель обновлена')}
  else if(k==='t'){const sec=(+g('h')||0)*3600+(+g('m')||0)*60+(+g('s')||0);if(sec>0)startT(g('label')||'Таймер',sec);else toast('Укажите время')}
- else if(k==='r'){const n=g('name');if(!n)return;const nv=[g('nk'),g('np'),g('nf'),g('nc')].map(x=>Math.round(+String(x).replace(',','.')||0));
+ else if(k==='r'){const n=g('name');if(!n)return;sfx('ok');const nv=[g('nk'),g('np'),g('nf'),g('nc')].map(x=>Math.round(+String(x).replace(',','.')||0));
   const rec={id:ui.edit&&ui.edit!=='new'?ui.edit:'my-'+uid(),own:true,name:n,cat:g('cat')||'Горячее',serv:clamp(Math.round(+g('serv')||1),1,30),time:clamp(Math.round(+g('time')||0),0,1440),ings:g('ings').split('\n').map(parseIng).filter(Boolean),steps:g('steps').split('\n').map(x=>x.trim()).filter(Boolean)};
   if(nv[0]>0)rec.n=nv;
   const ix=S.mine.findIndex(x=>x.id===rec.id);if(ix>-1)S.mine[ix]=rec;else S.mine.push(rec);save();ui.edit=null;ui.rid=rec.id;ui.serv=rec.serv;ui.done={};render();top();toast('Рецепт сохранён')}});
