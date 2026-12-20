@@ -159,7 +159,7 @@ input[type=date].in{-webkit-appearance:none;appearance:none}
 .sheet{position:relative;margin-top:-20px;border-radius:28px 28px 0 0;background:var(--bg);box-shadow:0 -6px 24px #0001,inset 0 1px #fff2;padding-top:12px}
 .planhead{flex-wrap:wrap;justify-content:space-between;margin:6px 0 12px}
 .planhead h2{font-size:17px;flex:1 0 100%}
-.planhead .lbl svg{display:none}
+.stp .lbl svg{display:none}
 .planhead .ghost{font-size:14px}
 .menu{margin-bottom:14px;padding-block:4px}
 .trow{width:100%;text-align:left;padding:10px 0;--mark:#E9A709;background:none;border:none}
@@ -590,7 +590,7 @@ const stepper=(a,v,l)=>'<div class="stp" role="group" aria-label="'+l+'"><span c
 function stepTimers(s,k,lbl){const ms=stepMins(s);return ms.length?'<div class="tbs">'+ms.map(m=>'<button class="btn tb" data-act="stepT" data-m="'+m+'" data-l="'+esc(lbl+', шаг '+(k+1))+'">'+IC.timer+(m%1?clock(m*60000):tm(m))+'</button>').join('')+'</div>':''}
 const stepsHTML=(list,done,act,lbl)=>'<ol class="steps">'+list.map((s,k)=>{const d=!!done[k];return '<li'+(d?' class="fin"':'')+'><button class="sn" data-act="'+act+'" data-i="'+k+'" aria-pressed="'+d+'" aria-label="Шаг '+(k+1)+' выполнен"><span>'+(k+1)+'</span></button><div class="tx">'+esc(s)+(stepTimers(s,k,lbl))+'</div></li>'}).join('')+'</ol>';
 
-function reminder(ti){const nx=S.plan[(ti+1)%7]||{},pn=SLOTS.some(x=>{const r=byId(nx[x[0]]);return r&&r.prep});let s='';
+function reminder(ti){const nx=S.plan[(ti+1)%7]||{},chk=ti===5&&isWork()?(S.plan[0]||{}):nx,pn=SLOTS.some(x=>{const r=byId(chk[x[0]]);return r&&r.prep});let s='';
  if(ti===5&&pn)s=isWork()?'Сегодня удобно купить свежее мясо и молочку под завтрашние заготовки на будни (сырое мясо хранится 1–2 дня).':'Сегодня удобно купить свежее мясо, рыбу и молочку под завтрашние заготовки (сырое мясо хранится 1–2 дня).';
  if(ti===6)s='Сегодня день заготовок: мастер-рецепт — чуть ниже.';
  const mv=ti>=1&&ti<=3&&pn,oa=ti===2&&nx.b==='oats';
@@ -646,7 +646,7 @@ function cookModes(r){if(r.id==='chicken_rice')return [['garnish','Только 
  if(r.id==='oats')return [['prep','Из заготовки (банан)'],['all','С нуля (всё)']];
  return null}
 function cookData(r,mode){const rv=prepRec(r),map=new Map(),missing=[];
- rv.ings.forEach(i=>{if(staple(i))return;const k=stem(i[0]);let f=ui.serv/rv.serv;
+ rv.ings.forEach(i=>{if(staple(i))return;const k=stem(i[0]);let f=(rv.guide?S.people:ui.serv)/rv.serv;
   if(r.id==='chicken_rice'&&mode==='garnish'){if(k!==stem('Рис'))return;f=S.people/r.serv}
   else if(r.id==='bolognese'&&mode==='garnish'){if(k!==stem('Макароны'))return;f=S.people/r.serv}
   else if(r.id==='oats'&&mode==='prep'){if(k!==stem('Банан'))return}
@@ -696,12 +696,12 @@ function focusView(r,ings){
   +'<div class="fhead"><button class="ib" data-act="focusClose" aria-label="Закрыть">'+IC.x+'</button><b aria-live="polite">Шаг '+(k+1)+' из '+n+'</b><button class="btn" data-act="focusIngs" aria-pressed="'+show+'">Ингредиенты</button></div>'
   +'<div class="segments" aria-hidden="true">'+r.steps.map((_,j)=>'<i class="'+(j===k?'current':j<k||done[j]?'passed':'')+'"></i>').join('')+'</div>'
   +'<div class="fbody"><article class="fstep" data-step="'+k+'"'+(show?' inert':'')+'><strong aria-hidden="true">'+pad(k+1)+'</strong><p>'+esc(r.steps[k])+'</p>'+stepTimers(r.steps[k],k,r.guide?'Заготовки':r.name)+'</article>'
-  +(show?'<aside class="drawer"><b>'+(r.guide?'Человек':'Порций')+': '+ui.serv+'</b><ul class="list ings">'+ings+'</ul></aside>':'')+'</div>'
+  +(show?'<aside class="drawer"><b>'+(r.guide?'Человек: '+S.people:'Порций: '+ui.serv)+'</b><ul class="list ings">'+ings+'</ul></aside>':'')+'</div>'
   +'<div class="factions"><button class="btn ghost" data-act="focusPrev"'+(k?'':' disabled')+'>← Назад</button>'
   +'<button class="btn mark" data-act="'+toggle+'" data-i="'+k+'" aria-label="Шаг выполнен" aria-pressed="'+checked+'">'+sv('<path d="m5 12 4 4L19 6"/>')+'</button>'
   +(k===n-1?'<button class="btn ok" data-act="focusFinish">Готово — списать из запасов</button>':'<button class="btn pri" data-act="focusNext">Дальше →</button>')+'</div></section>'
 }
-function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}const rv=prepRec(r),f=ui.serv/rv.serv,G=!!rv.guide,w=isWork();
+function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}const rv=prepRec(r),G=!!rv.guide,f=(G?S.people:ui.serv)/rv.serv,w=isWork();
  if(G&&S.prep.wk!==prepKey())S.prep={wk:prepKey(),done:{}};
  const ings=rv.ings.map(i=>{const h=!staple(i)&&has(i[0]);return '<li class="li"><span class="nm">'+esc(i[0])+'</span>'+(h?'<span class="bdg b-ok">есть</span>':'')+'<span class="q'+(i[1]==null?' note':'')+'">'+esc(i[1]==null?(i[2]||''):fq(rq(i[1]*f,i[2]),i[2]))+'</span></li>'}).join('');
  if(ui.focus&&ui.focus.rid===rv.id)return focusView(rv,ings);
@@ -713,7 +713,7 @@ function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}con
  +(G?scopeSwitch('Вся неделя','6 порций','Только будни','5 порций'):'')
  +(rv.n?'<div class="nut" aria-label="КБЖУ на порцию">'+['Ккал','Белки','Жиры','Углеводы'].map((l,i)=>'<span>'+l+'<b class="num">'+fmtN(rv.n[i])+(i?' г':'')+'</b></span>').join('')+'</div><p class="small mute portion">На порцию</p>':'')
  +(G?'<p>'+(w?'Готовит основу только на 5 будней (Пн–Пт, 10 контейнеров без воскресного обеда и ужина): курицу с овощами и соус болоньезе, плюс 10 яиц и 3 банки овсянки. Рис и макароны варятся свежими перед едой, около 15 минут. Время в шагах — от начала: 1 ч 15 мин работы и полчаса на остывание.':'Готовит основу для 6 обедов и 6 ужинов (сегодня + 5 будней): курицу с овощами и соус болоньезе, плюс яйца и 3 банки овсянки. Рис и макароны варятся свежими перед едой, около 15 минут. Время в шагах — от начала: 1 ч 15 мин работы и полчаса на остывание. Хватит двух конфорок, глубокой сковороды от 3 л и духовки.')+'</p>':'')
- +'<div class="serving">'+stepper('serv',ui.serv,G?'Человек':'Порций')+(rv.steps.length?'<button class="btn play" data-act="focusOpen" aria-label="Готовить по шагам">'+sv('<path d="M7 4v16l13-8z" fill="currentColor"/>')+'Готовить</button>':'')+'</div>'
+ +'<div class="serving">'+(G?stepper('people',S.people,'Человек'):stepper('serv',ui.serv,'Порций'))+(rv.steps.length?'<button class="btn play" data-act="focusOpen" aria-label="Готовить по шагам">'+sv('<path d="M7 4v16l13-8z" fill="currentColor"/>')+'Готовить</button>':'')+'</div>'
  +'<h3>'+(G?(w?'Продукты на заготовки (Пн–Пт)':'Продукты на день заготовок'):'Ингредиенты')+'</h3><ul class="list ings">'+ings+'</ul>'
  +(G?'<button class="btn pri" data-act="planShop" style="margin-top:12px">'+(w?'Собрать покупки на будни (Пн–Пт)':'Собрать список покупок на неделю')+'</button><p class="small mute">'+(w?'В список попадёт всё на Пн–Пт: заготовки, завтраки и перекусы. Суббота и воскресенье пропущены.':'В список попадёт всё по плану: и для заготовок, и для завтраков, перекусов и выходных.')+'</p>'
     :'<button class="btn pri" data-act="toShop" style="margin-top:12px">Недостающее — в покупки</button>')
@@ -859,7 +859,7 @@ const A={
  day:d=>{A.pickDay(d);top()},
  dayEdit:()=>{sfx('tap');ui.dayEdit=!ui.dayEdit;render()},
  goalEdit:()=>{sfx('tap');ui.goalEdit=!ui.goalEdit;render()},
- people:d=>{sfx('tap');S.people=clamp(S.people+(+d.d),1,12);save();render()},
+ people:d=>{sfx('tap');S.people=clamp(S.people+(+d.d),1,12);const cur=byId(ui.rid);if(cur&&cur.guide)ui.serv=S.people;save();render()},
  serv:d=>{sfx('tap');ui.serv=clamp(ui.serv+(+d.d),1,30);render()},
  cookOpen:()=>{sfx('tap');const r=byId(ui.rid);if(!r)return;initCook(r,cookDefaultMode(r));render();try{const el=document.querySelector('.cook');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},
  cookMode:d=>{sfx('tap');const r=byId(ui.rid);if(!r)return;initCook(r,d.v);render()},

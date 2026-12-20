@@ -50,6 +50,9 @@ ok('Рис' not in MW and 'Макароны' not in MW, 'риса и макар�
 w_txt = ' '.join(R['prep_day']['work']['steps'])
 ok('6 порций' not in w_txt and 'сегодняшн' not in w_txt, 'в шагах на будни нет лишних упоминаний 6 порций и воскресного обеда/ужина')
 ok(len(R['prep_day']['work']['steps']) == len(R['prep_day']['steps']), 'число шагов в обоих режимах мастер-рецепта совпадает')
+rx_t = re.compile(r'(\d+(?:[.,]\d+)?)(?:\s*[–—-]\s*\d+)?\s*(мин|час)', re.I)
+tm_of = lambda steps: [[float(m.group(1).replace(',','.'))*(60 if m.group(2).lower().startswith('час') else 1) for m in rx_t.finditer(s)] for s in steps]
+ok(tm_of(R['prep_day']['work']['steps']) == tm_of(R['prep_day']['steps']), 'таймеры в обоих режимах мастер-рецепта совпадают')
 
 print('== Граммовки гарнира в шагах ==')
 rice_pp = amt('chicken_rice','Рис') / R['chicken_rice']['serv']; pasta_pp = amt('bolognese','Макароны') / R['bolognese']['serv']
