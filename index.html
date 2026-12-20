@@ -124,6 +124,14 @@ input[type=date].in{-webkit-appearance:none;appearance:none}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:12px}
 .day{position:relative;min-height:48px;background:none;border:0;color:var(--mute);font-weight:600;border-radius:20px;padding:0}
 .day[aria-pressed=true]{background:#FFF9F0;color:#171310}
+.day.off{opacity:.48}
+.day.off[aria-pressed=true]{opacity:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:14px 0 12px;border-radius:16px;background:var(--soft);border:1px solid var(--edge)}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:13px;font-weight:600;line-height:1.15}
+.seg button small{font-size:11.5px;font-weight:500;opacity:.75}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:0 4px 12px -6px rgba(23,19,16,.35)}
+.seg button[aria-pressed=true] small{opacity:.78}
+.wknd-note{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);color:var(--mute);font-size:13px;line-height:1.45}
 .day.now::after{content:"";position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;left:calc(50% - 3px);background:#FF5A36}
 .weekday,.energy,.trow,.duration,.remind,.dhead,.planhead{display:flex;align-items:center;gap:8px}
 .weekday h2{font:600 clamp(16px,4.4vw,20px)/1.2 var(--sans);letter-spacing:-.025em}
@@ -396,7 +404,7 @@ const RULES=[
 ];
 const PRESETS=[['Яйца вкрутую',10],['Макароны',9],['Рис',15],['Курица в духовке',25],['Болоньезе',30],['Остывание',30]];
 const BASE=[
-{"id": "prep_day", "name": "Мастер-рецепт: заготовки на неделю", "cat": "Заготовка", "time": 105, "serv": 1, "guide": 1, "ings": [["Куриное филе", 1100, "г"], ["Овощная смесь замороженная", 900, "г"], ["Фарш говяжий (до 15% жира)", 750, "г"], ["Томаты в собственном соку", 800, "г"], ["Лук репчатый", 2, "шт"], ["Морковь", 2, "шт"], ["Чеснок", 3, "зубч."], ["Сыр", 120, "г"], ["Яйца", 10, "шт"], ["Овсяные хлопья", 300, "г"], ["Молоко 2,5%", 900, "мл"], ["Арахисовая паста", 45, "г"], ["Мёд", 45, "г"], ["Масло растительное", 80, "г", 1], ["Паприка, сушёный чеснок, орегано, перец", null, "по вкусу"], ["Соль", null, "по вкусу"]], "steps": ["0:00. Включите духовку на 200 °C и поставьте греться небольшую кастрюлю воды под яйца. Достаньте 10 стеклянных контейнеров (800–1000 мл) на будни, 3 банки (650–750 мл) для овсянки и контейнер под сыр; ещё по одной порции обеда и ужина съедите сегодня.", "0:05. Курица: нарежьте филе крупными кусками, перемешайте с 25 г масла (≈1,5 ст. л.), солью, паприкой и сушёным чесноком и выложите на противень в один слой.", "0:15. Отправьте курицу в духовку на 25 минут.", "0:15. Яйца: опустите в кипящую воду на 10 минут, затем переложите в холодную воду. Если какое-то яйцо треснуло, съешьте его первым в понедельник.", "0:17. Подготовка болоньезе: очистите и мелко нарежьте лук, морковь и чеснок (займёт около восьми минут; в 0:25 снимите яйца с огня).", "0:25. В глубокой сковороде или сотейнике (от 3 л) разогрейте 30 г масла (≈2 ст. л.), обжарьте лук и морковь 5 минут, затем добавьте фарш и жарьте ещё 10 минут, разбивая комки.", "0:40. Достаньте курицу из духовки. В сотейник с фаршем влейте томаты, добавьте чеснок, соль, перец и орегано и тушите под крышкой 30 минут.", "0:43. На свободной конфорке в большой сковороде разогрейте оставшиеся 25 г масла (≈1,5 ст. л.) и обжарьте овощную смесь на сильном огне 12–15 минут, пока не выпарится лишняя вода.", "Пока соус тушится: соберите 3 банки овсянки на понедельник–среду из свежего молока — в каждую по 100 г хлопьев, 300 мл молока, 15 г арахисовой пасты, 15 г мёда и щепотке соли — и сразу уберите вглубь полки холодильника. Натрите сыр в герметичный контейнер (или натирайте на два-три дня, чтобы дольше оставался свежим).", "1:10. Разложите поровну на 6 порций (ориентир готового веса: ~255 г курицы с овощами и ~245 г болоньезе на порцию): сегодняшние обед и ужин оставьте на сегодня, а по 5 порций — в контейнеры, оставляя 1,5–2 см свободного места до крышки.", "1:15. Дайте контейнерам остыть без крышки 30 минут, пока не перестанет идти пар, затем герметично закройте и уберите (в пределах часа–полутора). Понедельник и вторник (4 шт.) — в холодильник, среда–пятница (6 шт.) — в морозилку в один слой с зазором, пока полностью не промёрзнут. Рис и макароны к сегодняшним обеду и ужину сварите свежими."]},
+{"id": "prep_day", "name": "Мастер-рецепт: заготовки на неделю", "cat": "Заготовка", "time": 105, "serv": 1, "guide": 1, "ings": [["Куриное филе", 1100, "г"], ["Овощная смесь замороженная", 900, "г"], ["Фарш говяжий (до 15% жира)", 750, "г"], ["Томаты в собственном соку", 800, "г"], ["Лук репчатый", 2, "шт"], ["Морковь", 2, "шт"], ["Чеснок", 3, "зубч."], ["Сыр", 120, "г"], ["Яйца", 10, "шт"], ["Овсяные хлопья", 300, "г"], ["Молоко 2,5%", 900, "мл"], ["Арахисовая паста", 45, "г"], ["Мёд", 45, "г"], ["Масло растительное", 80, "г", 1], ["Паприка, сушёный чеснок, орегано, перец", null, "по вкусу"], ["Соль", null, "по вкусу"]], "steps": ["0:00. Включите духовку на 200 °C и поставьте греться небольшую кастрюлю воды под яйца. Достаньте 10 стеклянных контейнеров (800–1000 мл) на будни, 3 банки (650–750 мл) для овсянки и контейнер под сыр; ещё по одной порции обеда и ужина съедите сегодня.", "0:05. Курица: нарежьте филе крупными кусками, перемешайте с 25 г масла (≈1,5 ст. л.), солью, паприкой и сушёным чесноком и выложите на противень в один слой.", "0:15. Отправьте курицу в духовку на 25 минут.", "0:15. Яйца: опустите в кипящую воду на 10 минут, затем переложите в холодную воду. Если какое-то яйцо треснуло, съешьте его первым в понедельник.", "0:17. Подготовка болоньезе: очистите и мелко нарежьте лук, морковь и чеснок (займёт около восьми минут; в 0:25 снимите яйца с огня).", "0:25. В глубокой сковороде или сотейнике (от 3 л) разогрейте 30 г масла (≈2 ст. л.), обжарьте лук и морковь 5 минут, затем добавьте фарш и жарьте ещё 10 минут, разбивая комки.", "0:40. Достаньте курицу из духовки. В сотейник с фаршем влейте томаты, добавьте чеснок, соль, перец и орегано и тушите под крышкой 30 минут.", "0:43. На свободной конфорке в большой сковороде разогрейте оставшиеся 25 г масла (≈1,5 ст. л.) и обжарьте овощную смесь на сильном огне 12–15 минут, пока не выпарится лишняя вода.", "Пока соус тушится: соберите 3 банки овсянки на понедельник–среду из свежего молока — в каждую по 100 г хлопьев, 300 мл молока, 15 г арахисовой пасты, 15 г мёда и щепотке соли — и сразу уберите вглубь полки холодильника. Натрите сыр в герметичный контейнер (или натирайте на два-три дня, чтобы дольше оставался свежим).", "1:10. Разложите поровну на 6 порций (ориентир готового веса: ~255 г курицы с овощами и ~245 г болоньезе на порцию): сегодняшние обед и ужин оставьте на сегодня, а по 5 порций — в контейнеры, оставляя 1,5–2 см свободного места до крышки.", "1:15. Дайте контейнерам остыть без крышки 30 минут, пока не перестанет идти пар, затем герметично закройте и уберите (в пределах часа–полутора). Понедельник и вторник (4 шт.) — в холодильник, среда–пятница (6 шт.) — в морозилку в один слой с зазором, пока полностью не промёрзнут. Рис и макароны к сегодняшним обеду и ужину сварите свежими."], "work": {"ings": [["Куриное филе", 920, "г"], ["Овощная смесь замороженная", 750, "г"], ["Фарш говяжий (до 15% жира)", 625, "г"], ["Томаты в собственном соку", 670, "г"], ["Лук репчатый", 2, "шт"], ["Морковь", 2, "шт"], ["Чеснок", 3, "зубч."], ["Сыр", 100, "г"], ["Яйца", 10, "шт"], ["Овсяные хлопья", 300, "г"], ["Молоко 2,5%", 900, "мл"], ["Арахисовая паста", 45, "г"], ["Мёд", 45, "г"], ["Масло растительное", 65, "г", 1], ["Паприка, сушёный чеснок, орегано, перец", null, "по вкусу"], ["Соль", null, "по вкусу"]], "steps": ["0:00. Включите духовку на 200 °C и поставьте греться небольшую кастрюлю воды под яйца. Достаньте 10 стеклянных контейнеров (800–1000 мл) на 5 будней, 3 банки (650–750 мл) для овсянки и контейнер под сыр.", "0:05. Курица: нарежьте филе крупными кусками, перемешайте с 20 г масла (≈1,5 ст. л.), солью, паприкой и сушёным чесноком и выложите на противень в один слой.", "0:15. Отправьте курицу в духовку на 25 минут.", "0:15. Яйца: опустите в кипящую воду на 10 минут, затем переложите в холодную воду. Если какое-то яйцо треснуло, съешьте его первым в понедельник.", "0:17. Подготовка болоньезе: очистите и мелко нарежьте лук, морковь и чеснок (займёт около восьми минут; в 0:25 снимите яйца с огня).", "0:25. В глубокой сковороде или сотейнике (от 3 л) разогрейте 25 г масла (≈1,5–2 ст. л.), обжарьте лук и морковь 5 минут, затем добавьте фарш и жарьте ещё 10 минут, разбивая комки.", "0:40. Достаньте курицу из духовки. В сотейник с фаршем влейте томаты, добавьте чеснок, соль, перец и орегано и тушите под крышкой 30 минут.", "0:43. На свободной конфорке в большой сковороде разогрейте оставшиеся 20 г масла (≈1,5 ст. л.) и обжарьте овощную смесь на сильном огне 12–15 минут, пока не выпарится лишняя вода.", "Пока соус тушится: соберите 3 банки овсянки на понедельник–среду из свежего молока — в каждую по 100 г хлопьев, 300 мл молока, 15 г арахисовой пасты, 15 г мёда и щепотке соли — и сразу уберите вглубь полки холодильника. Натрите сыр в герметичный контейнер (или натирайте на два-три дня, чтобы дольше оставался свежим).", "1:10. Разложите поровну на 5 порций каждого блюда в 10 контейнеров (ориентир готового веса: ~255 г курицы с овощами и ~245 г болоньезе в контейнер), оставляя 1,5–2 см свободного места до крышки.", "1:15. Дайте контейнерам остыть без крышки 30 минут, пока не перестанет идти пар, затем герметично закройте и уберите (в пределах часа–полутора). Понедельник и вторник (4 шт.) — в холодильник, среда–пятница (6 шт.) — в морозилку в один слой с зазором, пока полностью не промёрзнут. Рис и макароны варите свежими в будни перед едой."]}},
 {"id": "kefir_snack", "name": "Кефир, бананы и орехи", "cat": "Перекус", "time": 0, "serv": 1, "n": [688, 22, 23, 102], "ings": [["Кефир 2,5%", 500, "мл"], ["Банан", 2, "шт"], ["Финики", 40, "г"], ["Грецкие орехи", 15, "г"]], "steps": ["Ничего готовить не нужно: возьмите с собой кефир, 2 банана и пакетик с финиками и орехами.", "Подходит вместо гейнера, когда блендера под рукой нет: по калориям, белку и углеводам почти то же самое.", "Без холодильника кефир — не дольше двух часов, в жару — не дольше часа."]},
 {"id": "oats", "name": "Овсянка на ночь и 2 яйца", "cat": "Завтрак", "time": 5, "serv": 1, "n": [935, 40, 34, 117], "ings": [["Овсяные хлопья", 100, "г"], ["Молоко 2,5%", 300, "мл"], ["Банан", 1, "шт"], ["Арахисовая паста", 15, "г"], ["Мёд", 15, "г"], ["Яйца", 2, "шт"], ["Соль", null, "щепотка"]], "steps": ["Вечером насыпьте хлопья в банку 650–750 мл с широким горлом, залейте свежим молоком, добавьте арахисовую пасту, мёд и щепотку соли, перемешайте и сразу уберите вглубь полки холодильника.", "В воскресенье соберите 3 банки на понедельник–среду, а в среду вечером ещё 2 на четверг и пятницу. Чтобы мёд не приедался, его можно менять на корицу или ложку варенья.", "Утром нарежьте сверху банан; если на второй-третий день каша покажется густой, плесните пару ложек молока или воды. Есть можно холодной или прогреть в микроволновке 2 минуты (если у банки металлическая бугельная застёжка, обязательно переложите кашу в тарелку — металл в СВЧ нельзя).", "Варёные яйца — из заготовки: при 3–4 °C в целой скорлупе они хранятся до недели (треснувшие съешьте в понедельник). Если в холодильнике реально +5 °C, безопаснее варить 6 яиц в воскресенье и 4 в среду вечером."]},
 {"id": "tvorog", "name": "Творог с мёдом и ягодами", "cat": "Перекус", "time": 2, "serv": 1, "n": [336, 35, 10, 24], "ings": [["Творог 5%", 200, "г"], ["Ягоды замороженные", 100, "г"], ["Мёд", 15, "г"]], "steps": ["С вечера или утром прогрейте ягоды прямо из морозилки: в миске в микроволновке около 2 минут, пока не закипят, и дайте им побурлить ещё 1 минуту. Так советуют пищевые ведомства из-за норовируса в замороженных ягодах.", "Остудите и смешайте с творогом и мёдом. Удобно взять с собой в герметичном контейнере 450–500 мл, но без холодильника — не дольше двух часов, в жару — не дольше часа."]},
@@ -472,10 +480,10 @@ const tm=m=>{m=Math.round(+m||0);if(!m)return '';const h=Math.floor(m/60),r=m%60
 const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
 const stepMins=t=>{const out=[],rx=/(\d+(?:[.,]\d+)?)(?:\s*[–—-]\s*\d+)?\s*(мин|час)/gi;let m;while((m=rx.exec(t))){const n=toNum(m[1]),v=/^час/i.test(m[2])?n*60:n;if(v>0&&out.indexOf(v)<0)out.push(v)}return out};
 
-const blank=()=>({people:1,plan:{},shop:[],pantry:[],timers:[],mine:[],goal:Object.assign({},GOAL),prep:{wk:'',done:{}},sfx:true});
+const blank=()=>({people:1,plan:{},shop:[],pantry:[],timers:[],mine:[],goal:Object.assign({},GOAL),prep:{wk:'',done:{}},sfx:true,scope:'all'});
 function seed(){const s=blank();s.plan=DEF_PLAN();return s}
 const okR=r=>r&&r.id&&r.name&&Array.isArray(r.ings)&&Array.isArray(r.steps);
-function fix(o){const s=Object.assign(blank(),o);['shop','pantry','timers','mine'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.plan||typeof s.plan!=='object')s.plan={};if(!s.goal||typeof s.goal!=='object'||!(s.goal.k>0))s.goal=Object.assign({},GOAL);if(!s.prep||typeof s.prep!=='object'||!s.prep.done)s.prep={wk:'',done:{}};s.people=clamp(Math.round(+s.people||1),1,12);s.mine=s.mine.filter(okR);s.sfx=s.sfx!==false;return s}
+function fix(o){const s=Object.assign(blank(),o);['shop','pantry','timers','mine'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.plan||typeof s.plan!=='object')s.plan={};if(!s.goal||typeof s.goal!=='object'||!(s.goal.k>0))s.goal=Object.assign({},GOAL);if(!s.prep||typeof s.prep!=='object'||!s.prep.done)s.prep={wk:'',done:{}};s.people=clamp(Math.round(+s.people||1),1,12);s.mine=s.mine.filter(okR);s.sfx=s.sfx!==false;s.scope=s.scope==='work'?'work':'all';return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
  if(raw){try{const o=JSON.parse(raw);if(o&&typeof o==='object'){S=fix(o);return}}catch(e){}}
@@ -513,11 +521,14 @@ function addMissing(pairs,src){const add=new Map(),hv=new Set();
   else if(need==null&&av>0){hv.add(v.k);return}
   addShop(v.name,need==null?null:sq(need,v.u),v.u,src);added++});
  save();return [added,hv.size]}
-function planShop(){const cnt={};
- Object.keys(S.plan).forEach(d=>SLOTS.forEach(s=>{const id=S.plan[d]&&S.plan[d][s[0]];if(id&&byId(id))cnt[id]=(cnt[id]||0)+1}));
- const ids=Object.keys(cnt);if(!ids.length){toast('В плане пока пусто — выберите блюда по дням');return}
+const isWork=()=>S&&S.scope==='work';
+const prepRec=r=>r&&r.guide&&isWork()&&r.work?Object.assign({},r,{ings:r.work.ings,steps:r.work.steps}):r;
+function scopeSwitch(a,as,b,bs){const w=isWork();return '<div class="seg" role="group" aria-label="Режим заготовок и покупок"><button data-act="scope" data-v="all" aria-pressed="'+!w+'"><span>'+a+'</span><small>'+as+'</small></button><button data-act="scope" data-v="work" aria-pressed="'+w+'"><span>'+b+'</span><small>'+bs+'</small></button></div>'}
+function planShop(){const cnt={},w=isWork(),days=w?['0','1','2','3','4']:Object.keys(S.plan);
+ days.forEach(d=>SLOTS.forEach(s=>{const id=S.plan[d]&&S.plan[d][s[0]];if(id&&byId(id))cnt[id]=(cnt[id]||0)+1}));
+ const ids=Object.keys(cnt);if(!ids.length){toast(w?'В буднях плана пока пусто — выберите блюда на Пн–Пт':'В плане пока пусто — выберите блюда по дням');return}
  const s=snap(),r=addMissing(ids.map(id=>{const x=byId(id);return [x,cnt[id]*S.people/x.serv]}),'plan');
- go('shopping');toast('Из плана: '+r[0]+' '+plural(r[0],['продукт','продукта','продуктов'])+(r[1]?', дома уже есть '+r[1]:''),s)}
+ go('shopping');toast((w?'На будни (Пн–Пт): ':'На всю неделю: ')+r[0]+' '+plural(r[0],['продукт','продукта','продуктов'])+(r[1]?', дома уже есть '+r[1]:''),s)}
 
 const tLeft=t=>t.done?0:t.end?Math.max(0,t.end-Date.now()):t.left;
 const tPct=(t,l)=>t.total?clamp(100*(1-l/t.total),0,100):0;
@@ -594,7 +605,7 @@ function stepTimers(s,k,lbl){const ms=stepMins(s);return ms.length?'<div class="
 const stepsHTML=(list,done,act,lbl)=>'<ol class="steps">'+list.map((s,k)=>{const d=!!done[k];return '<li'+(d?' class="fin"':'')+'><button class="sn" data-act="'+act+'" data-i="'+k+'" aria-pressed="'+d+'" aria-label="Шаг '+(k+1)+' выполнен"><span>'+(k+1)+'</span></button><div class="tx">'+esc(s)+(stepTimers(s,k,lbl))+'</div></li>'}).join('')+'</ol>';
 
 function reminder(ti){const nx=S.plan[(ti+1)%7]||{},pn=SLOTS.some(x=>{const r=byId(nx[x[0]]);return r&&r.prep});let s='';
- if(ti===5&&pn)s='Сегодня удобно купить свежее мясо, рыбу и молочку под завтрашние заготовки (сырое мясо хранится 1–2 дня).';
+ if(ti===5&&pn)s=isWork()?'Сегодня удобно купить свежее мясо и молочку под завтрашние заготовки на будни (сырое мясо хранится 1–2 дня).':'Сегодня удобно купить свежее мясо, рыбу и молочку под завтрашние заготовки (сырое мясо хранится 1–2 дня).';
  if(ti===6)s='Сегодня день заготовок: мастер-рецепт — чуть ниже.';
  const mv=ti>=1&&ti<=3&&pn,oa=ti===2&&nx.b==='oats';
  if(mv&&oa)s='Вечером переложите из морозилки в холодильник контейнеры на завтра и соберите 2 банки овсянки на четверг и пятницу.';
@@ -609,12 +620,12 @@ function macroStrip(t,G){
   return '<div><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-pct)+'"/></svg><span>'+label+'</span><div class="num"><b>'+fmtN(t[key])+'</b> / '+fmtN(goal)+' г</div></div>'
  }).join('')+'</div>'+(t.miss?'<p class="small mute">Без КБЖУ: '+t.miss+'</p>':'')
 }
-function vPlan(){const ti=todayI(),all=allR(),G=S.goal,i=ui.selDay,tp=S.plan[i]||{},t=dayN(i);
+function vPlan(){const ti=todayI(),all=allR(),G=S.goal,i=ui.selDay,tp=S.plan[i]||{},t=dayN(i),w=isWork();
  const title=i===ti?'Сегодня, '+DAYS[i].toLowerCase():DAYS[i];
  const menu=i===ti?'Сегодня в меню':'Меню на '+['понедельник','вторник','среду','четверг','пятницу','субботу','воскресенье'][i];
  const opts=sel=>'<option value="">—</option>'+RCATS.map(c=>{const rs=all.filter(r=>r.cat===c&&!r.guide);return rs.length?'<optgroup label="'+c+'">'+rs.map(r=>'<option value="'+esc(r.id)+'"'+(r.id===sel?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</optgroup>':''}).join('');
  let h='<section class="stage"><div class="wrap today"><div class="week" role="group" aria-label="План на неделю">'+DAYS_SHORT.map((d,k)=>
-  '<button class="day'+(k===ti?' now':'')+'" data-act="pickDay" data-i="'+k+'" aria-label="'+DAYS[k]+(k===ti?', сегодня':'')+'" aria-pressed="'+(k===i)+'">'+d+'</button>').join('')+'</div>'
+  '<button class="day'+(k===ti?' now':'')+(w&&k>=5?' off':'')+'" data-act="pickDay" data-i="'+k+'" aria-label="'+DAYS[k]+(k===ti?', сегодня':'')+(w&&k>=5?', не входит в закупку на будни':'')+'" aria-pressed="'+(k===i)+'">'+d+'</button>').join('')+'</div>'
   +'<div class="weekday"><h2>'+title+'</h2><span class="num">'+Math.round(100*t.k/G.k)+'%</span><button class="goal" data-act="goalEdit" aria-expanded="'+ui.goalEdit+'">Цель '+fmtN(G.k)+'</button></div>'
   +'<div class="energy"><strong>'+Math.round(t.k)+'</strong><span class="num">/ '+fmtN(G.k)+' ккал</span></div><div class="bar mix" aria-hidden="true">'+[4*t.p,9*t.f,4*t.c].map(v=>'<i style="flex-grow:'+v+'"></i>').join('')+'</div>'+macroStrip(t,G)
   +reminder(i)+'</div></section><section class="sheet"><div class="wrap">'+(ui.goalEdit?goalForm():'')
@@ -622,20 +633,22 @@ function vPlan(){const ti=todayI(),all=allR(),G=S.goal,i=ui.selDay,tp=S.plan[i]|
   +'<div class="card menu">'+SLOTS.map(([key,label])=>{const r=byId(tp[key]);
     if(ui.dayEdit)return '<div class="slot"><span class="lbl">'+label+'</span><select class="in" data-plan="'+i+'.'+key+'" aria-label="'+DAYS[i]+', '+label.toLowerCase()+'">'+opts(r?r.id:'')+'</select>'+(r?'<button class="ib" data-act="openR" data-id="'+esc(r.id)+'" aria-label="Открыть рецепт">'+IC.go+'</button>':'<span></span>')+'</div>';
     return '<button class="trow" data-slot="'+key+'" '+(r?'data-act="openR" data-id="'+esc(r.id)+'"':'data-act="dayEdit"')+'><span><span class="meal">'+label+'</span><b>'+(r?esc(r.name):'Выбрать блюдо')+'</b></span><span class="num">'+(r&&r.n?fmtN(r.n[0])+' ккал':'—')+'</span>'+IC.go+'</button>'
-  }).join('')+'</div>';
- h+='<div class="card prepc"><div><b>Заготовки на неделю</b><div class="duration">'+IC.timer+'<span class="num">1 ч 15 мин</span> работы</div></div><button class="btn" data-act="prep">Открыть →</button><div class="small mute">Мастер-рецепт на воскресенье для обедов и ужинов на 6 дней. Ещё <span class="num">30 мин</span> на остывание.</div></div>';
- h+='<button class="btn pri" data-act="planShop">Собрать список покупок</button><p class="small mute">Посчитаю продукты на всю неделю и на всех. То, что уже есть в запасах, пропущу.</p>';
+  }).join('')+'</div>'
+  +(w&&i>=5?'<p class="wknd-note">Выходной не попадает в авто-закупку на будни — если решите готовить блюдо из этого дня, добавьте его продукты прямо внутри рецепта.</p>':'');
+ h+=scopeSwitch('Вся неделя','7 дней','Только будни','Пн–Пт');
+ h+='<div class="card prepc"><div><b>'+(w?'Заготовки на будни':'Заготовки на неделю')+'</b><div class="duration">'+IC.timer+'<span class="num">1 ч 15 мин</span> работы</div></div><button class="btn" data-act="prep">Открыть →</button><div class="small mute">'+(w?'Мастер-рецепт на воскресенье только для 5 будней (Пн–Пт, 10 контейнеров без воскресных порций).':'Мастер-рецепт на воскресенье для обедов и ужинов на 6 дней (Вс + Пн–Пт).')+' Ещё <span class="num">30 мин</span> на остывание.</div></div>';
+ h+='<button class="btn pri" data-act="planShop">'+(w?'Собрать покупки на будни (Пн–Пт)':'Собрать список покупок')+'</button><p class="small mute">'+(w?'Посчитаю продукты только на понедельник–пятницу (выходные пропущу). То, что уже есть в запасах, вычту.':'Посчитаю продукты на всю неделю и на всех. То, что уже есть в запасах, пропущу.')+'</p>';
  if(!ui.goalEdit)h+='<p class="small mute">Если вес две недели не растёт, добавьте 200 ккал; если растёт быстрее 0,5 кг в неделю, уберите 200.</p>';
  h+='<details class="overview"><summary>Вся неделя</summary>'+DAYS.map((d,k)=>{const n=dayN(k);
-  return '<button class="dhead" data-act="day" data-i="'+k+'">'+d+'<span class="dk num">'+(n.any?fmtN(n.k)+' ккал':'—')+'</span>'+IC.go+'</button>'}).join('')+'</details>';
+  return '<button class="dhead" data-act="day" data-i="'+k+'">'+d+(w&&k>=5?' <span class="small mute">(выходной)</span>':'')+'<span class="dk num">'+(n.any?fmtN(n.k)+' ккал':'—')+'</span>'+IC.go+'</button>'}).join('')+'</details>';
  return h+'<div class="row reset"><button class="btn ghost" data-act="planReset">Вернуть исходный план</button><button class="btn ghost" data-act="planClear">Очистить план</button></div></div></section>'}
-function score(r){const ii=r.ings.filter(i=>!staple(i));let h=0;ii.forEach(i=>{if(has(i[0]))h++});return [h,ii.length]}
-function rList(){const q=norm(ui.q);
- let rs=allR().filter(r=>(ui.cat==='Все'||r.cat===ui.cat)&&(!q||norm(r.name).indexOf(q)>-1||r.ings.some(i=>norm(i[0]).indexOf(q)>-1)));
+function score(r){const ii=prepRec(r).ings.filter(i=>!staple(i));let h=0;ii.forEach(i=>{if(has(i[0]))h++});return [h,ii.length]}
+function rList(){const q=norm(ui.q),w=isWork();
+ let rs=allR().filter(r=>(ui.cat==='Все'||r.cat===ui.cat)&&(!q||norm(r.name).indexOf(q)>-1||prepRec(r).ings.some(i=>norm(i[0]).indexOf(q)>-1)));
  const sc={};rs.forEach(r=>{sc[r.id]=score(r)});
  if(ui.have)rs=rs.slice().sort((a,b)=>{const x=sc[a.id],y=sc[b.id];return (y[0]/Math.max(1,y[1]))-(x[0]/Math.max(1,x[1]))||y[0]-x[0]});
  if(!rs.length)return '<div class="empty">Ничего не нашлось. Попробуйте другое слово или категорию.</div>';
- return rs.map(r=>{const s=sc[r.id],m=[r.n?'<span class="num">Б '+fmtN(r.n[1])+' Ж '+fmtN(r.n[2])+' У '+fmtN(r.n[3])+'</span>':'',tm(r.time),r.guide?'план на неделю':r.serv+' '+plural(r.serv,['порция','порции','порций'])].filter(Boolean).map(x=>'<span>'+x+'</span>').join('');
+ return rs.map(r=>{const s=sc[r.id],svN=r.prep&&w?5:r.serv,m=[r.n?'<span class="num">Б '+fmtN(r.n[1])+' Ж '+fmtN(r.n[2])+' У '+fmtN(r.n[3])+'</span>':'',tm(r.time),r.guide?(w?'только будни (Пн–Пт)':'план на неделю'):svN+' '+plural(svN,['порция','порции','порций'])].filter(Boolean).map(x=>'<span>'+x+'</span>').join('');
   return '<button class="rc" data-cat="'+esc(r.cat)+'" data-act="openR" data-id="'+esc(r.id)+'">'+(r.n?'<span class="num cal">'+fmtN(r.n[0])+' ккал</span>':'')+'<b>'+esc(r.name)+'</b><span class="meta"><span data-cat="'+esc(r.cat)+'">'+esc(r.cat)+'</span>'+m+(S.pantry.length&&s[1]?'<span class="bdg '+(s[0]?'b-ok':'b-dim')+'">есть дома '+s[0]+' из '+s[1]+'</span>':'')+(r.own?'<span class="bdg b-dim">мой</span>':'')+'</span></button>'}).join('')}
 function vRecipes(){return '<div class="row"><h2>Рецепты</h2><button class="btn" data-act="newR">+ Свой рецепт</button></div>'
  +'<div class="search">'+sv('<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>')+'<input class="in" id="q" type="search" placeholder="Название или продукт" aria-label="Поиск рецептов" autocomplete="off" value="'+esc(ui.q)+'"></div>'
@@ -646,8 +659,8 @@ function cookModes(r){if(r.id==='chicken_rice')return [['garnish','Только 
  if(r.id==='bolognese')return [['garnish','Только макароны ('+S.people+' порц.)'],['all','Весь рецепт ('+ui.serv+' порц.)']];
  if(r.id==='oats')return [['prep','Из заготовки (банан)'],['all','С нуля (всё)']];
  return null}
-function cookData(r,mode){const map=new Map(),missing=[];
- r.ings.forEach(i=>{if(staple(i))return;const k=stem(i[0]);let f=ui.serv/r.serv;
+function cookData(r,mode){const rv=prepRec(r),map=new Map(),missing=[];
+ rv.ings.forEach(i=>{if(staple(i))return;const k=stem(i[0]);let f=ui.serv/rv.serv;
   if(r.id==='chicken_rice'&&mode==='garnish'){if(k!==stem('Рис'))return;f=S.people/r.serv}
   else if(r.id==='bolognese'&&mode==='garnish'){if(k!==stem('Макароны'))return;f=S.people/r.serv}
   else if(r.id==='oats'&&mode==='prep'){if(k!==stem('Банан'))return}
@@ -702,26 +715,28 @@ function focusView(r,ings){
   +'<button class="btn mark" data-act="'+toggle+'" data-i="'+k+'" aria-label="Шаг выполнен" aria-pressed="'+checked+'">'+sv('<path d="m5 12 4 4L19 6"/>')+'</button>'
   +(k===n-1?'<button class="btn ok" data-act="focusFinish">Готово — списать из запасов</button>':'<button class="btn pri" data-act="focusNext">Дальше →</button>')+'</div></section>'
 }
-function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}const f=ui.serv/r.serv,G=!!r.guide;
+function vRecipe(){const r=byId(ui.rid);if(!r){ui.rid=null;return vRecipes()}const rv=prepRec(r),f=ui.serv/rv.serv,G=!!rv.guide,w=isWork();
  if(G&&S.prep.wk!==prepKey())S.prep={wk:prepKey(),done:{}};
- const ings=r.ings.map(i=>{const h=!staple(i)&&has(i[0]);return '<li class="li"><span class="nm">'+esc(i[0])+'</span>'+(h?'<span class="bdg b-ok">есть</span>':'')+'<span class="q'+(i[1]==null?' note':'')+'">'+esc(i[1]==null?(i[2]||''):fq(rq(i[1]*f,i[2]),i[2]))+'</span></li>'}).join('');
- if(ui.focus&&ui.focus.rid===r.id)return focusView(r,ings);
- const nd=G?r.steps.filter((x,k)=>S.prep.done[k]).length:0;
- const cookOpen=ui.cook&&ui.cook.rid===r.id;
- return '<button class="btn ghost back" data-act="back">'+(ui.from==='plan'?'← План':'← Все рецепты')+'</button><h2 class="rt">'+esc(r.name)+'</h2>'
- +'<div class="meta"><span data-cat="'+esc(r.cat)+'">'+esc(r.cat)+'</span>'+[tm(r.time),r.prep?'готовится сразу на '+r.serv+' '+plural(r.serv,['порцию','порции','порций']):'',G?'воскресенье, готово '+nd+' из '+r.steps.length:'',r.own?'мой рецепт':''].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'</div>'
- +(r.n?'<div class="nut" aria-label="КБЖУ на порцию">'+['Ккал','Белки','Жиры','Углеводы'].map((l,i)=>'<span>'+l+'<b class="num">'+fmtN(r.n[i])+(i?' г':'')+'</b></span>').join('')+'</div><p class="small mute portion">На порцию</p>':'')
- +(G?'<p>Готовит основу для 6 обедов и 6 ужинов (сегодня + 5 будней): курицу с овощами и соус болоньезе, плюс яйца и 3 банки овсянки. Рис и макароны варятся свежими перед едой, около 15 минут. Время в шагах — от начала: 1 ч 15 мин работы и полчаса на остывание. Хватит двух конфорок, глубокой сковороды от 3 л и духовки.</p>':'')
- +'<div class="serving">'+stepper('serv',ui.serv,G?'Человек':'Порций')+(r.steps.length?'<button class="btn play" data-act="focusOpen" aria-label="Готовить по шагам">'+sv('<path d="M7 4v16l13-8z" fill="currentColor"/>')+'Готовить</button>':'')+'</div>'
- +'<h3>'+(G?'Продукты на день заготовок':'Ингредиенты')+'</h3><ul class="list ings">'+ings+'</ul>'
- +(G?'<button class="btn pri" data-act="planShop" style="margin-top:12px">Собрать список покупок на неделю</button><p class="small mute">В список попадёт всё по плану: и для заготовок, и для завтраков, перекусов и выходных.</p>'
+ const ings=rv.ings.map(i=>{const h=!staple(i)&&has(i[0]);return '<li class="li"><span class="nm">'+esc(i[0])+'</span>'+(h?'<span class="bdg b-ok">есть</span>':'')+'<span class="q'+(i[1]==null?' note':'')+'">'+esc(i[1]==null?(i[2]||''):fq(rq(i[1]*f,i[2]),i[2]))+'</span></li>'}).join('');
+ if(ui.focus&&ui.focus.rid===rv.id)return focusView(rv,ings);
+ const nd=G?rv.steps.filter((x,k)=>S.prep.done[k]).length:0;
+ const cookOpen=ui.cook&&ui.cook.rid===rv.id;
+ const prepServ=w?5:rv.serv;
+ return '<button class="btn ghost back" data-act="back">'+(ui.from==='plan'?'← План':'← Все рецепты')+'</button><h2 class="rt">'+esc(G&&w?'Мастер-рецепт: заготовки на будни':rv.name)+'</h2>'
+ +'<div class="meta"><span data-cat="'+esc(rv.cat)+'">'+esc(rv.cat)+'</span>'+[tm(rv.time),rv.prep?'готовится сразу на '+prepServ+' '+plural(prepServ,['порцию','порции','порций']):'',G?(w?'только будни (Пн–Пт), ':'воскресенье, ')+'готово '+nd+' из '+rv.steps.length:'',rv.own?'мой рецепт':''].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'</div>'
+ +(G?scopeSwitch('Вся неделя','6 порций','Только будни','5 порций'):'')
+ +(rv.n?'<div class="nut" aria-label="КБЖУ на порцию">'+['Ккал','Белки','Жиры','Углеводы'].map((l,i)=>'<span>'+l+'<b class="num">'+fmtN(rv.n[i])+(i?' г':'')+'</b></span>').join('')+'</div><p class="small mute portion">На порцию</p>':'')
+ +(G?'<p>'+(w?'Готовит основу только на 5 будней (Пн–Пт, 10 контейнеров без воскресного обеда и ужина): курицу с овощами и соус болоньезе, плюс 10 яиц и 3 банки овсянки. Рис и макароны варятся свежими перед едой, около 15 минут. Время в шагах — от начала: 1 ч 15 мин работы и полчаса на остывание.':'Готовит основу для 6 обедов и 6 ужинов (сегодня + 5 будней): курицу с овощами и соус болоньезе, плюс яйца и 3 банки овсянки. Рис и макароны варятся свежими перед едой, около 15 минут. Время в шагах — от начала: 1 ч 15 мин работы и полчаса на остывание. Хватит двух конфорок, глубокой сковороды от 3 л и духовки.')+'</p>':'')
+ +'<div class="serving">'+stepper('serv',ui.serv,G?'Человек':'Порций')+(rv.steps.length?'<button class="btn play" data-act="focusOpen" aria-label="Готовить по шагам">'+sv('<path d="M7 4v16l13-8z" fill="currentColor"/>')+'Готовить</button>':'')+'</div>'
+ +'<h3>'+(G?(w?'Продукты на заготовки (Пн–Пт)':'Продукты на день заготовок'):'Ингредиенты')+'</h3><ul class="list ings">'+ings+'</ul>'
+ +(G?'<button class="btn pri" data-act="planShop" style="margin-top:12px">'+(w?'Собрать покупки на будни (Пн–Пт)':'Собрать список покупок на неделю')+'</button><p class="small mute">'+(w?'В список попадёт всё на Пн–Пт: заготовки, завтраки и перекусы. Суббота и воскресенье пропущены.':'В список попадёт всё по плану: и для заготовок, и для завтраков, перекусов и выходных.')+'</p>'
     :'<button class="btn pri" data-act="toShop" style="margin-top:12px">Недостающее — в покупки</button>')
- +'<h3>Приготовление</h3>'+stepsHTML(r.steps,G?S.prep.done:ui.done,G?'pstep':'step',G?'Заготовки':r.name)
+ +'<h3>Приготовление</h3>'+stepsHTML(rv.steps,G?S.prep.done:ui.done,G?'pstep':'step',G?'Заготовки':rv.name)
  +'<p class="small mute">Нажмите на номер, чтобы отметить шаг'+(G?': отметки сохраняются до конца недели':'')+'. Кнопка со временем запускает таймер.</p>'
- +(cookOpen?vCook(r):'<button class="btn ok" data-act="cookOpen" style="margin-top:14px">'+(G?'Заготовки сделаны — списать из запасов':'Приготовлено — списать из запасов')+'</button>')
+ +(cookOpen?vCook(r):'<button class="btn ok" data-act="cookOpen" style="margin-top:14px">'+(G?(w?'Заготовки на будни сделаны — списать':'Заготовки сделаны — списать из запасов'):'Приготовлено — списать из запасов')+'</button>')
  +(G?'<div class="card storage" style="margin-top:16px"><b>Как хранить</b><ul class="rules">'+STORE.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
     +(nd?'<div class="row start" style="margin-top:10px"><button class="btn ghost" data-act="prepReset">Снять отметки</button></div>':''):'')
- +(r.own?'<div class="row start"><button class="btn" data-act="editR">Изменить</button><button class="btn ghost" data-act="delR">Удалить рецепт</button></div>':'')}
+ +(rv.own?'<div class="row start"><button class="btn" data-act="editR">Изменить</button><button class="btn ghost" data-act="delR">Удалить рецепт</button></div>':'')}
 function vForm(){const r=ui.edit==='new'?null:byId(ui.edit),n=r&&r.n?r.n:['','','',''];
  const it=r?r.ings.map(i=>i[0]+(i[1]!=null?' '+num(i[1],i[2]):'')+(i[2]?' '+i[2]:'')).join('\n'):'';
  const fi=(k,l,v)=>'<label class="f">'+l+'<input class="in" name="'+k+'" type="number" inputmode="decimal" min="0" max="5000" value="'+v+'"></label>';
@@ -740,7 +755,7 @@ function vShop(){const lf=S.shop.filter(i=>!i.done).length,dn=S.shop.length-lf;
  let h='<div class="row"><h2>Покупки</h2><span class="mute">'+(S.shop.length?(lf?'осталось '+lf:'всё куплено'):'')+'</span></div>'
  +'<form data-form="s" class="addrow"><input class="in" name="name" placeholder="Что купить" aria-label="Что купить" maxlength="80" autocomplete="off" required><input class="in" name="amt" placeholder="Сколько" aria-label="Сколько" maxlength="20" autocomplete="off"><button class="btn pri" type="submit" aria-label="Добавить">+</button></form>'
  +'<p class="small mute">Соль, специи и масло для жарки в список не попадают: обычно они есть дома.</p>';
- if(!S.shop.length)return h+'<div class="empty"><p>Список пуст. Добавьте продукт сверху или соберите покупки на неделю из плана.</p><button class="btn" data-act="planShop">Собрать из плана</button></div>';
+ if(!S.shop.length)return h+'<div class="empty"><p>Список пуст. Добавьте продукт сверху или соберите покупки из плана.</p>'+scopeSwitch('Вся неделя','7 дней','Только будни','Пн–Пт')+'<button class="btn" data-act="planShop">'+(isWork()?'Собрать на будни (Пн–Пт)':'Собрать на всю неделю')+'</button></div>';
  const ck=i=>SCATS.some(x=>x[0]===i.cat)?i.cat:'other';
  SCATS.forEach(c=>{const it=S.shop.filter(i=>ck(i)===c[0]).sort((a,b)=>a.done-b.done);if(!it.length)return;
   h+='<h3 class="dept" data-dept="'+c[0]+'">'+c[1]+'</h3><ul class="list department">'+it.map(i=>'<li class="li'+(i.done?' done':'')+'"><button class="chk" data-act="tgl" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.done+'"><span class="box"></span><span class="nm">'+esc(i.name)+'</span><span class="q">'+esc(fq(i.q,i.u))+'</span></button><button class="ib" data-act="delS" data-id="'+esc(i.id)+'" aria-label="Удалить: '+esc(i.name)+'">'+IC.x+'</button></li>').join('')+'</ul>'});
@@ -831,15 +846,16 @@ function openR(id){
  ui.from=tab==='plan'?'plan':(ui.rid?ui.from:'');
  if(tab!=='recipes'){tab='recipes';try{location.hash='recipes'}catch(e){}}
  ui.rid=id;
- if(!keep){ui.serv=r.guide?S.people:r.serv;ui.done={};ui.cook=null}
+ if(!keep){ui.serv=r.guide?S.people:(r.prep&&isWork()?5:r.serv);ui.done={};ui.cook=null}
  render();top()
 }
 
 function moveStep(delta){
  const f=ui.focus;
- f.idx=clamp(f.idx+delta,0,byId(f.rid).steps.length-1);f.ings=false;render()
+ f.idx=clamp(f.idx+delta,0,prepRec(byId(f.rid)).steps.length-1);f.ings=false;render()
 }
 const A={
+ scope:d=>{const v=d.v==='work'?'work':'all';if(S.scope===v)return;S.scope=v;sfx('tap');const cur=byId(ui.rid);if(cur&&cur.prep&&(ui.serv===5||ui.serv===6))ui.serv=v==='work'?5:cur.serv;if(ui.cook&&ui.cook.rid==='prep_day')initCook(byId('prep_day'),ui.cook.mode);save();render()},
  sfx:()=>{S.sfx=!S.sfx;save();render();if(S.sfx){sfx('check');toast('Звук и отклик включены')}else{hap('tap');toast('Звук выключен (таймер всё равно прозвенит)')}},
  focusOpen:()=>{sfx('tap');ui.focus={rid:ui.rid,idx:0,ings:false,scroll:window.scrollY};render()},
  focusClose:()=>{sfx('tap');const y=ui.focus.scroll;ui.focus=null;render();window.scrollTo(0,y);document.querySelector('[data-act="focusOpen"]').focus({preventScroll:true})},
